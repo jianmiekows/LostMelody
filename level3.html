@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level 3: Tempo</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+    /* Level 3 specific overrides */
+    body {
+        background: black;
+        overflow: hidden;
+        font-family: 'Comic Sans MS', sans-serif;
+    }
+
+    /* Level 3 Settings Sliders - Move to Left */
+    .sliders {
+        position: absolute;
+        top: 65%;
+        left: 65%;
+        transform: translate(-50%, -50%);
+        width: 70%;
+        display: flex;
+        flex-direction: column;
+        gap: 65px;
+        text-align: center;
+        z-index: 10;
+    }
+
+    /* X Button for Settings */
+    #settings-x-btn {
+        position: absolute;
+        top: -5px;
+        right: -5px;
+        width: 60px;
+        height: 60px;
+        cursor: pointer;
+        transition: transform 0.3s ease, filter 0.3s ease;
+        z-index: 30;
+        pointer-events: auto;
+    }
+
+    #settings-x-btn:hover {
+        transform: scale(1.2);
+        filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.8));
+    }
+
+    #level3-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: black;
+        overflow: hidden;
+        z-index: 100;
+    }
+    
+    #level3-screen[style*="display: none"] {
+        display: none !important;
+        pointer-events: none !important;
+    }
+
+    #level3-bg {
+        width: 115%;
+        height: 105%;
+        object-fit: cover;
+        position: absolute;
+        top: 47%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(1);
+    }
+
+    #level3-settings-icon {
+        position: fixed;
+        top: 75px;
+        right: 10px;
+        font-size: 45px;
+        cursor: pointer;
+        z-index: 1050;
+        transition: all 0.3s ease;
+        opacity: 0;
+    }
+
+    #level3-settings-icon.show {
+        opacity: 1;
+    }
+
+    #level3-settings-icon:hover {
+        transform: scale(1.2) rotate(90deg);
+        filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.8));
+    }
+
+    /* Level Title Screen - Level 3 - handled by style.css */
+
+    /* Difficulty Selection Screen - Level 3 - handled by style.css */
+    
+    /* Ensure difficulty screen is on top and clickable */
+    #difficulty-screen-level3 {
+        z-index: 2000 !important;
+        pointer-events: auto !important;
+    }
+    
+    /* Ensure difficulty buttons are clickable and on top */
+    #difficulty-screen-level3 .diff-btn {
+        position: relative;
+        z-index: 2010 !important;
+        pointer-events: auto !important;
+        cursor: pointer !important;
+    }
+    
+    #difficulty-screen-level3 .difficulty-buttons {
+        position: relative;
+        z-index: 2002 !important;
+        pointer-events: auto !important;
+    }
+    
+    #difficulty-screen-level3 .difficulty-bg {
+        pointer-events: none !important;
+        z-index: 1;
+    }
+
+    /* Difficulty Display */
+    #difficulty-display-level3 {
+        position: fixed;
+        top: 10px;
+        left: 10px;
+        z-index: 600;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    #difficulty-display-level3.show {
+        opacity: 1;
+    }
+
+    #difficulty-display-level3 img {
+        width: 120px;
+        height: auto;
+        filter: drop-shadow(0 0 10px rgba(255, 77, 166, 0.5));
+    }
+
+    /* Game Canvas */
+    #game-canvas {
+        position: fixed;
+        top: 0;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100vw;
+        height: 100vh;
+        z-index: 10;
+        pointer-events: none;
+        overflow: visible;
+    }
+
+    /* Player Character */
+    #player-character {
+        position: absolute;
+        bottom: 100px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 120px;
+        height: auto;
+        z-index: 50;
+    }
+
+
+    /* Hearts Indicator - Level 2 Style */
+    #hearts-indicator {
+        position: fixed;
+        top: 15px;
+        right: 15px;
+        display: flex;
+        gap: 10px;
+        z-index: 1200;
+        font-size: 40px;
+    }
+
+    #hearts-indicator .heart {
+        transition: all 0.3s ease;
+    }
+
+    /* Obstacles - 3D Perspective */
+    .obstacle {
+        position: absolute;
+        z-index: 45;
+        transition: none;
+        pointer-events: none;
+        transform-origin: center center;
+        max-width: none !important;
+        max-height: none !important;
+        object-fit: contain;
+    }
+
+    /* Tempo Mastered Popup */
+    #tempo-mastered {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(1);
+        font-family: "Comic Sans MS", sans-serif;
+        font-size: 4rem;
+        font-weight: bold;
+        color: #fff;
+        text-align: center;
+        text-shadow: 
+            0 0 10px #00bfff, 
+            0 0 20px #00bfff, 
+            0 0 30px #ff4da6, 
+            0 0 40px #ff4da6;
+        z-index: 3000;
+        opacity: 0;
+        transition: opacity 0.5s ease, transform 0.5s ease;
+        pointer-events: none;
+        white-space: nowrap;
+        letter-spacing: 2px;
+        line-height: 1.2;
+        width: 100%;
+        padding: 20px;
+        box-sizing: border-box;
+    }
+    
+    #tempo-mastered.show {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.1);
+        animation: pulse 2s infinite alternate;
+    }
+    
+    @keyframes pulse {
+        from {
+            text-shadow: 
+                0 0 10px #00bfff, 
+                0 0 20px #00bfff, 
+                0 0 30px #ff4da6, 
+                0 0 40px #ff4da6;
+        }
+        to {
+            text-shadow: 
+                0 0 20px #00bfff, 
+                0 0 30px #00bfff, 
+                0 0 40px #ff4da6, 
+                0 0 50px #ff4da6;
+        }
+    }
+
+    /* Artist Description Popup */
+    #artist-description-popup {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.9);
+        backdrop-filter: blur(10px);
+        z-index: 200000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+
+    #artist-description-popup.show {
+        display: flex;
+    }
+
+    .artist-description-content {
+        position: relative;
+        max-width: 80%;
+        max-height: 80%;
+        cursor: default;
+        animation: popupFadeIn 0.3s ease-out;
+    }
+
+    @keyframes popupFadeIn {
+        from {
+            opacity: 0;
+            transform: scale(0.8);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .artist-description-content img {
+        width: 100%;
+        max-height: 60vh;
+        object-fit: contain;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+
+    .artist-description-close {
+        position: absolute;
+        top: -30px;
+        right: -345px;
+        width: 60px;
+        height: 60px;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+        z-index: 200001;
+    }
+
+    .artist-description-close:hover {
+        transform: scale(1.1);
+    }
+
+    
+
+    </style>
+</head>
+<body>
+    <!-- Level Intro Video -->
+    <div id="level-intro-video-level3" style="display: block; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 6000; background: black;">
+        <video id="level3-intro" autoplay muted playsinline style="width: 100%; height: 100%; object-fit: cover;">
+            <source src="videos/level3intro.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <!-- Level 3 After Diff Transition -->
+    <div id="afterdiff-screen-level3" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 100000; cursor: pointer; background: black;">
+        <img id="afterdiff-image-level3" src="afterdiff/lvl3afterdiff.jpg" alt="Level 3 Transition" style="position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; object-fit: cover; background: transparent; opacity: 0; transition: opacity 1.5s ease-in-out;" />
+    </div>
+
+    <!-- Level 3 Difficulty Selection Screen -->
+    <div id="difficulty-screen-level3" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 999999;">
+        <img src="images/leveldifficulties.jpg" alt="Difficulty Background" class="difficulty-bg" />
+        
+        <div class="difficulty-buttons">
+            <img src="images/easydiff.png" alt="Easy" class="diff-btn" data-difficulty="easy" />
+            <img src="images/normaldiff.png" alt="Normal" class="diff-btn" data-difficulty="normal" />
+            <img src="images/harddiff.png" alt="Hard" class="diff-btn" data-difficulty="hard" />
+        </div>
+    </div>
+
+    <div id="level3-screen" style="display: none;">
+        <video id="level3-bg" loop muted playsinline>
+            <source src="videos/level3background.mp4" type="video/mp4">
+        </video>
+
+        <!-- Game Canvas -->
+        <div id="game-canvas">
+            <!-- Character -->
+            <img id="player-character" src="images/boystraight.png" alt="Player">
+            
+            <!-- Obstacles will be dynamically created -->
+        </div>
+
+        <div id="countdown"></div>
+
+        <div id="hearts-indicator">
+            <span class="heart">❤️</span>
+            <span class="heart">❤️</span>
+            <span class="heart">❤️</span>
+        </div>
+
+        <div id="level3-settings-icon">⚙️</div>
+        
+        <div id="difficulty-display-level3" style="display: none;">
+            <img id="difficulty-img-level3" src="" alt="Difficulty">
+        </div>
+        
+        <div id="feedback-popup"></div>
+        <div id="pre-question-popup">Time to test your tempo knowledge!</div>
+    </div>
+
+    <!-- Settings Overlay -->
+    <div id="settings-overlay"></div>
+
+    <!-- Settings Popup -->
+    <div id="settings-popup">
+        <div class="settings-content">
+            <img class="settings-bg" src="images/settings.png" alt="Settings Popup" />
+            <img id="settings-x-btn" src="tutsimage/xbutt.png" alt="Close Settings">
+            <div class="sliders">
+                <input type="range" id="soundRange" min="0" max="100" value="70">
+                <input type="range" id="musicRange" min="0" max="100" value="70">
+                <input type="range" id="brightnessRange" min="0" max="100" value="50">
+            </div>
+            <img id="settings-exit-btn" src="artistresult/exitoutputbut.png" alt="Exit">
+        </div>
+    </div>
+
+
+    <!-- Tempo Mastered Popup -->
+    <div id="tempo-mastered">🎵TEMPO&nbsp;MASTERED!🎵</div>
+
+    <!-- Quiz Popup -->
+    <div id="quiz-popup">
+        <div class="quiz-content">
+            <h2 id="question-text"></h2>
+            <div id="answers-container"></div>
+        </div>
+    </div>
+
+    <!-- Artist Selection Popup -->
+    <div id="artist-popup">
+        <div class="artist-popup-content">
+            <h2>Choose Your Artist</h2>
+            <div id="artist-container">
+                <!-- Artists will be loaded dynamically based on difficulty -->
+            </div>
+            <button id="artist-confirm-btn" disabled>Confirm</button>
+        </div>
+    </div>
+
+    <!-- Retry Popup -->
+    <div id="retry-popup">
+        <div class="retry-content">
+            <h2>💔 Game Over! 💔</h2>
+            <button id="retry-btn">Retry Level</button>
+        </div>
+    </div>
+
+    <!-- Level Complete Popup -->
+    <div id="level-complete-popup">
+        <div class="level-complete-content">
+            <h1 class="complete-title"><span class="emoji">🎉</span> <span class="gradient-text">LEVEL 3 COMPLETE!</span> <span class="emoji">🎉</span></h1>
+            <p class="complete-message">Amazing job! You've mastered the tempo!</p>
+            <button id="next-level-btn" class="next-level-btn">Next Level ➜</button>
+        </div>
+    </div>
+
+    <!-- Artist Description Popup -->
+    <div id="artist-description-popup">
+        <div class="artist-description-content">
+            <img src="afterdiff/xcredits.png" alt="Close" class="artist-description-close">
+            <img id="artist-description-image" src="" alt="Artist Description">
+        </div>
+    </div>
+
+    <audio id="level3-music" preload="auto"></audio>
+    <audio id="lobby-bgm" src="questiontoartistmusic/qtoamusic.m4a" preload="auto" loop></audio>
+
+    <!-- Running Sound Effect -->
+    <audio id="running-sound" src="recommendations/level3run.mp3" preload="auto" loop></audio>
+
+    <script src="scoring.js"></script>
+    <script>
+    // Artist Description Mapping
+    const artistDescriptions = {
+        "travisscott": "travisdesc",
+        "shanti": "shantidesc",
+        "liluzivert": "liluzidesc",
+        "drake": "drakedesc",
+        "asaprocky": "asapdesc",
+        "postmalone": "postdesc",
+        "doja": "dojadesc",
+        "aljames": "jamesdesc",
+        "udd": "dharmadesc",
+        "tyler": "tylerdesc",
+        "bryson": "brysondesc",
+        "loonie": "looniedesc",
+        "kiyo": "kiyodesc",
+        "brentfaiyaz": "brentdesc",
+        "neyo": "neyodesc",
+        "moiradelatorre": "moiradesc",
+        "danielcaesar": "danieldesc",
+        "jcole": "jcoledesc",
+        "giveon": "giveondesc",
+        "partynextdoor": "partydesc",
+        "niki": "nikidesc",
+        "theweeknd": "weeknddesc",
+        "her": "herdesc",
+        "denise": "juliadesc",
+        "khelani": "kehlanidesc",
+        "adie": "adiedesc",
+        "frank": "frankdesc",
+        "sunkissed": "loladesc",
+        "gloc9": "glocdesc",
+        "4ofspades": "4desc",
+        "linkin": "linkindesc",
+        "thekillers": "killersdesc",
+        "benben": "benbendesc",
+        "decavenue": "decavenuedesc",
+        "nirvana": "nirvanadesc",
+        "parokya": "edgardesc",
+        "eraserheads": "eraserdesc",
+        "kamikazee": "kamikazeedesc",
+        "cupofjoe": "cupdesc",
+        "thescript": "scriptdesc",
+        "paramore": "paramoredesc",
+        "imagine": "imaginedesc",
+        "metallica": "metaldesc",
+        "blackpink": "blackdesc",
+        "itzy": "itzydesc",
+        "mamamoo": "mamadesc",
+        "redvelvet": "reddesc",
+        "ateez": "ateezdesc",
+        "iu": "iudesc",
+        "txt": "txtdesc",
+        "enhypen": "enhypendesc",
+        "newjeans": "jeansdesc",
+        "straykids": "straydesc",
+        "cortis": "cortisdesc",
+        "bini": "binidesc",
+        "sb19": "sb19desc",
+        "alamat": "alamatdesc",
+        "bgyo": "bgyodesc",
+        "clairo": "clairodesk",
+        "theridleys": "ridleysdesc",
+        "girlinred": "girldesc",
+        "rexorange": "rexdesc",
+        "phoebe": "phoebedesc",
+        "arctic": "arcdesc",
+        "cas": "casdesc",
+        "unique": "uniquedesc",
+        "joji": "jojidesc",
+        "radiohead": "radiodesc",
+        "zild": "zilddesc",
+        "the1975": "1975desc",
+        "mac": "macdesc",
+        "hatchie": "hatchiedesc",
+        "sugar": "sugardesc"
+    };
+
+    // Function to show artist description popup
+    function showArtistDescription(artistName) {
+        const descriptionFile = artistDescriptions[artistName];
+        if (!descriptionFile) {
+            console.warn("No description found for artist:", artistName);
+            return;
+        }
+
+        const popup = document.getElementById("artist-description-popup");
+        const image = document.getElementById("artist-description-image");
+        
+        image.src = `artistdesc/${descriptionFile}.jpg`;
+        image.alt = `${artistName} Description`;
+        
+        popup.classList.add("show");
+    }
+
+    // Function to hide artist description popup
+    function hideArtistDescription() {
+        const popup = document.getElementById("artist-description-popup");
+        popup.classList.remove("show");
+    }
+
+    // Setup popup close handlers
+    document.addEventListener("DOMContentLoaded", () => {
+        const closeBtn = document.querySelector(".artist-description-close");
+        const popup = document.getElementById("artist-description-popup");
+        
+        if (closeBtn) {
+            closeBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                hideArtistDescription();
+            });
+        }
+        
+        if (popup) {
+            popup.addEventListener("click", (e) => {
+                if (e.target === popup) {
+                    hideArtistDescription();
+                }
+            });
+        }
+    });
+    </script>
+    <script>
+    // Level 3: Tempo Game Logic
+const settingsPopup = document.getElementById("settings-popup");
+const settingsOverlay = document.getElementById("settings-overlay");
+const level3SettingsIcon = document.getElementById("level3-settings-icon");
+const difficultyDisplay = document.getElementById("difficulty-display-level3");
+const difficultyImg = document.getElementById("difficulty-img-level3");
+
+function initializeLevel3() {
+    // Show difficulty based on selected difficulty
+    const difficulty = localStorage.getItem("level3Difficulty") || "normal";
+    if (difficulty === "easy") {
+        difficultyImg.src = "images/easydiff.png";
+    } else if (difficulty === "normal") {
+        difficultyImg.src = "images/normaldiff.png";
+    } else if (difficulty === "hard") {
+        difficultyImg.src = "images/harddiff.png";
+    }
+    
+    difficultyDisplay.style.display = "block";
+    setTimeout(() => {
+        difficultyDisplay.classList.add("show");
+    }, 100);
+
+    // Show settings icon
+    setTimeout(() => {
+        if (level3SettingsIcon) {
+            level3SettingsIcon.classList.add("show");
+        }
+    }, 200);
+
+    // Start the game logic
+    setTimeout(() => startLevel3(), 2000);
+}
+
+// Settings icon click handler
+if (level3SettingsIcon) {
+    level3SettingsIcon.addEventListener("click", (e) => {
+        // Play tap button sound
+        const tapSound = new Audio('recommendations/tapbutton.mp3');
+        tapSound.volume = 0.6;
+        tapSound.play().catch(err => console.warn("Tap button sound play blocked:", err));
+        
+        e.stopPropagation();
+        settingsPopup.classList.add("show");
+        settingsOverlay.classList.add("show");
+    });
+}
+
+// Close settings when clicking overlay
+if (settingsOverlay) {
+    settingsOverlay.addEventListener("click", () => {
+        settingsPopup.classList.remove("show");
+        settingsOverlay.classList.remove("show");
+    });
+}
+
+// X button in settings - close settings popup
+const settingsXBtn = document.getElementById("settings-x-btn");
+if (settingsXBtn) {
+    settingsXBtn.addEventListener("click", (e) => {
+        // Play tap button sound
+        const tapSound = new Audio('recommendations/tapbutton.mp3');
+        tapSound.volume = 0.6;
+        tapSound.play().catch(err => console.warn("Tap button sound play blocked:", err));
+        
+        e.stopPropagation();
+        console.log("X button clicked - closing settings");
+        settingsPopup.classList.remove("show");
+        settingsOverlay.classList.remove("show");
+    });
+}
+
+// Exit button in settings - go back to index.html
+const settingsExitBtn = document.getElementById("settings-exit-btn");
+if (settingsExitBtn) {
+    settingsExitBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        
+        // Play tap button sound with delay for navigation
+        const tapSound = new Audio('recommendations/tapbutton.mp3');
+        const sfxVolume = parseInt(localStorage.getItem("soundVolume") || "70", 10) / 100;
+        tapSound.volume = 0.6 * sfxVolume; // Base volume 0.6, scaled by SFX slider
+        tapSound.play().then(() => {
+            console.log("Exit button sound played successfully");
+            // Navigate after sound plays
+            setTimeout(() => {
+                console.log("Exit button - returning to lobby");
+                window.location.href = "index.html";
+            }, 100);
+        }).catch(err => {
+            console.warn("Exit button sound play blocked:", err);
+            // Still navigate even if sound fails
+            console.log("Exit button - returning to lobby");
+            window.location.href = "index.html";
+        });
+    });
+}
+
+// Settings Sliders
+const musicSlider = document.getElementById("musicRange");
+const soundSlider = document.getElementById("soundRange");
+const brightnessSlider = document.getElementById("brightnessRange");
+const level3Music = document.getElementById('level3-music');
+
+// Load saved slider values
+const savedMusicVolume = localStorage.getItem("musicVolume") || "70";
+const savedSoundVolume = localStorage.getItem("soundVolume") || "70";
+const savedBrightness = localStorage.getItem("brightness") || "50";
+
+musicSlider.value = savedMusicVolume;
+soundSlider.value = savedSoundVolume;
+brightnessSlider.value = savedBrightness;
+
+function updateSliderGradient(slider, color) {
+    const value = (slider.value - slider.min) / (slider.max - slider.min) * 100;
+    slider.style.background = `linear-gradient(to right, ${color} ${value}%, #b0b0b0 ${value}%)`;
+}
+
+// Brightness
+brightnessSlider.addEventListener("input", () => {
+    const value = brightnessSlider.value / 50;
+    document.body.style.filter = `brightness(${value})`;
+    updateSliderGradient(brightnessSlider, "#ff4da6");
+    localStorage.setItem("brightness", brightnessSlider.value);
+});
+
+// Music
+musicSlider.addEventListener("input", () => {
+    updateSliderGradient(musicSlider, "#ff4da6");
+    level3Music.volume = musicSlider.value / 100;
+    localStorage.setItem("musicVolume", musicSlider.value);
+});
+
+// Sound
+soundSlider.addEventListener("input", () => {
+    updateSliderGradient(soundSlider, "#ff4da6");
+    localStorage.setItem("soundVolume", soundSlider.value);
+});
+
+// Initialize sliders
+updateSliderGradient(musicSlider, "#ff4da6");
+updateSliderGradient(soundSlider, "#ff4da6");
+updateSliderGradient(brightnessSlider, "#ff4da6");
+
+// Set initial music volume
+level3Music.volume = musicSlider.value / 100 || 0.7;
+
+// Video playback rate - make it faster and pause initially
+const bgVideo = document.getElementById("level3-bg");
+if (bgVideo) {
+    bgVideo.playbackRate = 1.5;
+    bgVideo.pause(); // Hide during transition like other levels
+}
+
+// === Game Variables ===
+const countdownEl = document.getElementById("countdown");
+const lobbyBgm = document.getElementById("lobby-bgm");
+let hearts = 3;
+let gameStarted = false;
+let gameOver = false;
+let gameStartTime = 0;
+let winDuration = 60000; // 60 seconds to win
+
+// Pause state variables
+let isPaused = false;
+let pausedMusicTime = 0;
+let pausedLobbyMusicTime = 0;
+let activeTimers = [];
+let activeIntervals = [];
+let countdownAudio = null; // Store countdown audio reference
+let currentGameState = 'countdown'; // Track game state: 'countdown', 'playing', 'tempo_mastered', 'questions'
+
+// Player variables
+const playerChar = document.getElementById("player-character");
+const avatarChosen = localStorage.getItem("avatarChosen");
+let currentAvatarKey;
+
+if (!avatarChosen) {
+    currentAvatarKey = "girl"; // Default to girl when opening level3.html directly
+} else if (avatarChosen === "Avatar 2") {
+    currentAvatarKey = "girl";
+} else {
+    currentAvatarKey = "boy";
+}
+
+const spriteSets = {
+    boy: {
+        idle: "images/boystraight.png",
+        left: "images/boyleftfoot.png",
+        right: "images/boyrightfoot.png"
+    },
+    girl: {
+        idle: "images/girlleftfoot.png",
+        left: "images/girlleftfoot.png",
+        right: "images/girlrightfoot.png"
+    }
+};
+
+let currentSpriteSet = spriteSets[currentAvatarKey] || spriteSets.girl;
+
+if (playerChar && currentSpriteSet.idle) {
+    playerChar.src = currentSpriteSet.idle;
+}
+
+// Pause functionality
+function togglePause() {
+    const level3Music = document.getElementById("level3-music");
+    const lobbyBgm = document.getElementById("lobby-bgm");
+    
+    if (!isPaused) {
+        // PAUSE
+        isPaused = true;
+        
+        // Show pause overlay
+        showPauseOverlay();
+        
+        // Pause audio based on current game state
+        if (currentGameState === 'questions' || currentGameState === 'tempo_mastered') {
+            // In question phase, pause lobby BGM
+            if (lobbyBgm && !lobbyBgm.paused) {
+                pausedLobbyMusicTime = lobbyBgm.currentTime;
+                lobbyBgm.pause();
+            }
+        } else {
+            // In other phases, pause level music
+            if (level3Music && !level3Music.paused) {
+                pausedMusicTime = level3Music.currentTime;
+                level3Music.pause();
+            }
+        }
+        
+        // Pause countdown audio if playing
+        if (countdownAudio && !countdownAudio.paused) {
+            countdownAudio.pause();
+        }
+        
+        // Pause running sound if playing
+        const runningSound = document.getElementById('running-sound');
+        if (runningSound && !runningSound.paused) {
+            runningSound.pause();
+        }
+        
+        // Pause video if playing
+        const bgVideo = document.getElementById("level3-bg");
+        if (bgVideo && !bgVideo.paused) {
+            bgVideo.pause();
+        }
+        
+        // DON'T clear timers during countdown or playing - let them handle their own timing
+        if (currentGameState !== 'countdown' && currentGameState !== 'playing') {
+            // Only clear game timers, not countdown or gameplay timers
+            activeTimers.forEach(timerId => clearTimeout(timerId));
+            activeIntervals.forEach(intervalId => clearInterval(intervalId));
+            activeTimers = [];
+            activeIntervals = [];
+        }
+        
+        console.log("Game paused");
+    } else {
+        // RESUME
+        isPaused = false;
+        
+        // Hide pause overlay
+        hidePauseOverlay();
+        
+        // Resume audio based on current game state
+        if (currentGameState === 'questions' || currentGameState === 'tempo_mastered') {
+            // In question phase, resume lobby BGM
+            if (lobbyBgm && pausedLobbyMusicTime > 0) {
+                lobbyBgm.currentTime = pausedLobbyMusicTime;
+                lobbyBgm.play().catch(err => console.warn("Lobby BGM resume failed:", err));
+            }
+        } else {
+            // In other phases, resume level music
+            if (level3Music && pausedMusicTime > 0) {
+                level3Music.currentTime = pausedMusicTime;
+                level3Music.play().catch(err => console.warn("Music resume failed:", err));
+            }
+        }
+        
+        // Resume countdown audio if paused
+        if (countdownAudio && countdownAudio.paused) {
+            countdownAudio.play().catch(err => console.warn("Countdown audio resume failed:", err));
+        }
+        
+        // Resume running sound if it was playing
+        const runningSound = document.getElementById('running-sound');
+        if (runningSound && isRunning && gameStarted && !gameOver) {
+            const sfxVolume = parseInt(localStorage.getItem("soundVolume") || "70", 10) / 100;
+            runningSound.volume = 0.4 * sfxVolume; // Base volume 0.4, scaled by SFX slider
+            runningSound.play().catch(err => console.warn("Running sound resume failed:", err));
+        }
+        
+        // Resume video if it was playing
+        if (bgVideo && gameStarted) {
+            bgVideo.play().catch(err => console.warn("Video resume failed:", err));
+        }
+        
+        console.log("Game resumed");
+    }
+}
+
+// Show pause overlay with beautiful text
+function showPauseOverlay() {
+    if (!document.getElementById("pause-overlay")) {
+        const overlay = document.createElement("div");
+        overlay.id = "pause-overlay";
+        overlay.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(15px);
+            z-index: 99999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-family: 'Comic Sans MS', sans-serif;
+        `;
+        
+        overlay.innerHTML = `
+            <div style="text-align: center;">
+                <h1 style="
+                    font-size: 120px;
+                    margin: 0;
+                    font-weight: bold;
+                    text-shadow: 
+                        0 0 30px rgba(255, 255, 255, 0.9),
+                        0 0 60px rgba(255, 255, 255, 0.7),
+                        0 0 90px rgba(255, 255, 255, 0.5),
+                        0 0 120px rgba(255, 255, 255, 0.3),
+                        5px 5px 10px rgba(0, 0, 0, 0.9);
+                    background: linear-gradient(45deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #feca57, #ff9ff3);
+                    background-size: 600% 600%;
+                    -webkit-background-clip: text;
+                    background-clip: text;
+                    -webkit-text-fill-color: transparent;
+                    animation: gradientShift 4s ease infinite, pulse 2.5s ease-in-out infinite;
+                    letter-spacing: 8px;
+                    transform: scale(1.1);
+                ">GAME PAUSED</h1>
+            </div>
+        `;
+        
+        document.body.appendChild(overlay);
+    }
+}
+
+// Hide pause overlay
+function hidePauseOverlay() {
+    const overlay = document.getElementById("pause-overlay");
+    if (overlay) {
+        overlay.remove();
+    }
+}
+
+// ESC key event listener for pause
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+        e.preventDefault();
+        e.stopPropagation();
+        togglePause();
+    }
+});
+
+let playerX = 50; // Start at center (percentage)
+const moveSpeed = 1.5; // Movement speed - slower for better control
+const playerMinX = 20; // hard-left limit so character stays within lanes
+const playerMaxX = 80; // hard-right limit so character stays within lanes
+const keys = {}; // Track which keys are pressed
+let isRunning = false;
+let runningAnimFrame = 0;
+let runningAnimInterval = null; // Track animation interval
+const heartElements = document.querySelectorAll('#hearts-indicator .heart');
+
+// Obstacle variables
+let obstacles = [];
+let obstacleSpawnInterval = null;
+let nextObstacleTime = 0;
+
+function playLobbyBgmInLevel() {
+    if (!lobbyBgm) return;
+    const storedVolume = parseInt(localStorage.getItem("musicVolume") || "70", 10);
+    lobbyBgm.volume = (isNaN(storedVolume) ? 70 : storedVolume) / 100;
+    lobbyBgm.currentTime = 0;
+    lobbyBgm.play().catch(err => console.warn("Lobby BGM play blocked:", err));
+}
+
+function stopLobbyBgmInLevel() {
+    if (!lobbyBgm) return;
+    lobbyBgm.pause();
+    lobbyBgm.currentTime = 0;
+}
+
+// === SHOW INTRO VIDEO THEN DIFFICULTY ===
+const levelIntroVideo = document.getElementById("level-intro-video-level3");
+const level3IntroVid = document.getElementById("level3-intro");
+const difficultyScreen = document.getElementById("difficulty-screen-level3");
+
+// When video ends, show difficulty screen directly
+level3IntroVid.addEventListener('ended', () => {
+    levelIntroVideo.style.display = "none";
+    
+    // Show difficulty screen directly after intro
+    difficultyScreen.style.display = "block";
+    console.log("Difficulty screen shown after intro");
+    
+    // Play lobby BGM on difficulty selection screen
+    window.lobbyBgmInstance = new Audio("lobby bgm/LOBBY BGM.m4a");
+    window.lobbyBgmInstance.loop = true;
+    const sfxVolume = parseInt(localStorage.getItem("soundVolume") || "70", 10) / 100;
+    window.lobbyBgmInstance.volume = 0.7 * sfxVolume; // Base volume 0.7, scaled by SFX slider
+    window.lobbyBgmInstance.play().catch(err => console.warn("Lobby BGM play blocked:", err));
+});
+
+// === DIFFICULTY SELECTION FOR LEVEL 3 ===
+const difficultyButtons = document.querySelectorAll("#difficulty-screen-level3 .diff-btn");
+const level3Screen = document.getElementById("level3-screen");
+const gameCanvas = document.getElementById("game-canvas");
+
+let selectedDifficulty = "normal"; // default
+
+difficultyButtons.forEach(btn => {
+    btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        
+        // Play tap button sound
+        const tapSound = new Audio('recommendations/tapbutton.mp3');
+        tapSound.volume = 0.6;
+        tapSound.play().catch(err => console.warn("Tap button sound play blocked:", err));
+        
+        selectedDifficulty = btn.getAttribute("data-difficulty");
+        
+        if (!selectedDifficulty) {
+            console.error("No difficulty attribute found on button");
+            return;
+        }
+        
+        console.log("Difficulty selected:", selectedDifficulty);
+        localStorage.setItem("level3Difficulty", selectedDifficulty);
+        
+        // Store artist difficulty for Level 3 (convert to uppercase)
+        const difficultyUpper = selectedDifficulty.toUpperCase();
+        localStorage.setItem("level3ArtistDifficulty", difficultyUpper);
+        console.log("Stored Level 3 artist difficulty:", difficultyUpper);
+        
+        // Stop lobby BGM before starting game
+        if (window.lobbyBgmInstance) {
+            window.lobbyBgmInstance.pause();
+            window.lobbyBgmInstance.currentTime = 0;
+        }
+        
+        // Hide difficulty screen
+        difficultyScreen.style.display = "none";
+
+        // Show afterdiff screen after difficulty selection
+        const afterdiffScreen = document.getElementById("afterdiff-screen-level3");
+        afterdiffScreen.style.display = "block";
+        
+        // Trigger smooth fade-in of the afterdiff image
+        setTimeout(() => {
+            const afterdiffImage = document.getElementById("afterdiff-image-level3");
+            afterdiffImage.style.opacity = "1";
+        }, 100);
+        
+        // After 5 seconds, fade out afterdiff and start countdown
+        setTimeout(() => {
+            // Fade out the afterdiff image
+            const afterdiffImage = document.getElementById("afterdiff-image-level3");
+            afterdiffImage.style.opacity = "0";
+            
+            // After fade-out completes (1.5s), hide screen and start countdown
+            setTimeout(() => {
+                afterdiffScreen.style.display = "none";
+                
+                // Show level 3 and load music
+                level3Screen.style.display = "block";
+                
+                // Load music based on difficulty
+                if (selectedDifficulty === "easy") {
+                    level3Music.src = "audio/level3easybgmusic.m4a";
+                    winDuration = 45000; // 45 seconds
+                } else if (selectedDifficulty === "normal") {
+                    level3Music.src = "audio/level3normalbgmusic.m4a";
+                    winDuration = 60000; // 60 seconds
+                } else if (selectedDifficulty === "hard") {
+                    level3Music.src = "audio/level3hardbgmusic.m4a";
+                    winDuration = 90000; // 90 seconds
+                }
+                level3Music.load();
+
+                // Show difficulty display with slow fade-in during countdown
+                if (selectedDifficulty === "easy") {
+                    difficultyImg.src = "images/easydiff.png";
+                } else if (selectedDifficulty === "normal") {
+                    difficultyImg.src = "images/normaldiff.png";
+                } else if (selectedDifficulty === "hard") {
+                    difficultyImg.src = "images/harddiff.png";
+                }
+                difficultyDisplay.style.display = "block";
+                setTimeout(() => {
+                    difficultyDisplay.classList.add("show");
+                }, 100);
+                
+                // Start countdown after transition completes with callback to start game
+                startCountdown(() => {
+                    // Start the level after countdown
+                    startLevel3();
+                });
+            }, 1500); // Wait for fade-out transition to complete
+        }, 5000); // 5 seconds before starting fade-out
+
+        // Game will start after countdown (which starts after afterdiff)
+        // The game initialization is handled in the afterdiff timeout above
+    });
+});
+
+function startLevel3() {
+    hearts = 3;
+    updateHearts();
+    
+    // Start game immediately (countdown already happened)
+    gameStarted = true;
+    gameOver = false;
+    gameStartTime = Date.now();
+    startGameLoop();
+    startRunningAnimation();
+    startPlayerMovement();
+    startObstacleSpawning();
+    
+    // Stop game after 30 seconds and trigger Tempo Mastered
+    setTimeout(() => {
+        if (hearts > 0 && gameStarted) {
+            gameStarted = false;
+            gameOver = true;
+            tempoMastered();
+        }
+    }, 30000); // 30 seconds
+}
+
+// Continuous player movement
+function startPlayerMovement() {
+    function movePlayer() {
+        if (gameOver || !gameStarted || isPaused) {
+            requestAnimationFrame(movePlayer);
+            return;
+        }
+        
+        // Move left
+        if (keys["ArrowLeft"] || keys["a"] || keys["A"]) {
+            playerX -= moveSpeed;
+        }
+        // Move right
+        if (keys["ArrowRight"] || keys["d"] || keys["D"]) {
+            playerX += moveSpeed;
+        }
+
+        // Keep within bounds - extended range for more side movement
+        if (playerX < playerMinX) playerX = playerMinX;
+        if (playerX > playerMaxX) playerX = playerMaxX;
+
+        // Update position
+        playerChar.style.left = playerX + "%";
+
+        requestAnimationFrame(movePlayer);
+    }
+    
+    movePlayer();
+}
+
+
+// Running animation (alternate feet)
+function startRunningAnimation() {
+    if (runningAnimInterval) return; // Already running, don't start again
+    isRunning = true;
+    
+    // Start running sound
+    const runningSound = document.getElementById('running-sound');
+    const sfxVolume = parseInt(localStorage.getItem("soundVolume") || "70", 10) / 100;
+    runningSound.volume = 0.4 * sfxVolume; // Base volume 0.4, scaled by SFX slider
+    runningSound.play().catch(err => console.warn("Running sound play blocked:", err));
+    
+    runningAnimInterval = setInterval(() => {
+        if (!isRunning || gameOver || isPaused) {
+            // Stop running sound when not running or paused
+            runningSound.pause();
+            runningSound.currentTime = 0;
+            return; 
+        }
+        runningAnimFrame = (runningAnimFrame + 1) % 2;
+        if (currentSpriteSet) {
+            if (runningAnimFrame === 0) {
+                playerChar.src = currentSpriteSet.left;
+            } else {
+                playerChar.src = currentSpriteSet.right;
+            }
+        }
+    }, 200);
+    activeIntervals.push(runningAnimInterval); // Track this interval for pause management
+}
+
+let isImmortal = false; // Track if character is immortal after taking damage
+
+function startBlinkingImmortality() {
+    if (isImmortal) return; // Don't stack immortality
+    
+    isImmortal = true;
+    let blinkCount = 0;
+    const maxBlinks = 6; // Blink 3 times (appear/disappear)
+    const blinkInterval = setInterval(() => {
+        // Toggle visibility
+        playerChar.style.opacity = playerChar.style.opacity === '0' ? '1' : '0';
+        blinkCount++;
+        
+        if (blinkCount >= maxBlinks) {
+            clearInterval(blinkInterval);
+            playerChar.style.opacity = '1'; // Make sure character is visible
+            
+            // End immortality after 2 seconds total
+            setTimeout(() => {
+                isImmortal = false;
+            }, 2000 - (maxBlinks * 200)); // Remaining time after blinking
+        }
+    }, 200); // Blink every 200ms
+}
+
+// === OBSTACLE SYSTEM - 3D PERSPECTIVE ===
+
+function updateObstacles() {
+    const playerBounds = playerChar.getBoundingClientRect();
+    const speedMultiplier = selectedDifficulty === 'easy' ? 0.006 : selectedDifficulty === 'normal' ? 0.008 : 0.010;
+    
+    obstacles.forEach((obs, index) => {
+        // Update progress (0 to 1)
+        obs.progress += speedMultiplier;
+        
+        // Exponential easing for 3D perspective effect
+        const easeProgress = Math.pow(obs.progress, 1.8);
+        
+        // Vertical movement - moves faster as it gets closer
+        const startY = 150;
+        const endY = window.innerHeight - 50;
+        obs.top = startY + (endY - startY) * easeProgress;
+        
+        // Size scaling - grows exponentially for 3D depth
+        const startSize = 30;
+        const endSize = 1600;
+        const endHeight = null;
+        
+        obs.size = startSize + (endSize - startSize) * easeProgress;
+        obs.height = null;
+        
+        // Horizontal movement with perspective - Closer to character (side lanes only)
+        if (obs.lane === 0) {
+            // Left lane - starts at center (50%), moves much further left
+            obs.leftPercent = 50 - (120 * easeProgress);
+        } else if (obs.lane === 2) {
+            // Right lane - starts at center (50%), moves much further right
+            obs.leftPercent = 50 + (120 * easeProgress);
+        }
+        
+        // DEBUG: Log position for testing
+        if (obs.progress > 0.5 && obs.progress < 0.55) {
+            console.log(`Lane ${obs.lane}, Progress: ${obs.progress.toFixed(2)}, LeftPercent: ${obs.leftPercent.toFixed(1)}%`);
+        }
+        
+        // Apply styles
+        obs.element.style.top = obs.top + 'px';
+        obs.element.style.left = obs.leftPercent + '%';
+        obs.element.style.transform = 'translateX(-50%)';
+        obs.element.style.width = obs.size + 'px';
+        if (obs.height) {
+            obs.element.style.height = obs.height + 'px';
+        } else {
+            obs.element.style.height = 'auto';
+        }
+        obs.element.style.height = obs.height ? (obs.height + 'px') : 'auto';
+        obs.element.style.maxWidth = 'none';
+        obs.element.style.maxHeight = 'none';
+        
+        // Dynamic z-index: overlay only after passing through player
+        if (obs.progress > 0.6) {
+            obs.element.style.zIndex = '55'; // Overlay character after passing
+        } else {
+            obs.element.style.zIndex = '45'; // Behind character before passing
+        }
+        
+        // Check collision with player (when obstacle is near bottom)
+        // If obstacle already passed below player feet, mark safe and skip
+        if (obs.top >= playerBounds.bottom) {
+            obs.hit = true;
+            return;
+        }
+        
+        if (obs.progress > 0.4 && obs.progress < 1 && !obs.hit && !isImmortal) {
+            const obstacleBounds = obs.element.getBoundingClientRect();
+            
+            // Expand hitbox height but keep sides the same
+            const expandedTop = obstacleBounds.top - 200; // Extend upward by 200px
+            const expandedBottom = obstacleBounds.bottom + 200; // Extend downward by 200px
+            
+            // Also expand sides significantly for bigger hitbox
+            const expandedLeft = obstacleBounds.left - 80;
+            const expandedRight = obstacleBounds.right + 80;
+            
+            const isColliding = !(
+                expandedRight < playerBounds.left ||
+                expandedLeft > playerBounds.right ||
+                expandedBottom < playerBounds.top ||
+                expandedTop > playerBounds.bottom
+            );
+
+            if (isColliding) {
+                obs.hit = true;
+                hearts--;
+                updateHearts();
+                showFeedback(false);
+                
+                // Add blinking and immortality effect
+                startBlinkingImmortality();
+                
+                if (hearts <= 0) {
+                    gameOver = true;
+                    gameStarted = false;
+                    isRunning = false;
+                    showRetryPopup();
+                }
+            }
+        }
+        
+        // Remove if fully passed (progress > 1)
+        if (obs.progress >= 1) {
+            obs.element.remove();
+            obstacles.splice(index, 1);
+        }
+    });
+}
+
+function startObstacleSpawning() {
+    // Spawn obstacles continuously like Subway Surfers
+    function spawnLoop() {
+        if (!gameStarted || gameOver) {
+            return; // Stop spawning if game ended
+        }
+        
+        // If paused, just wait and try again
+        if (isPaused) {
+            const spawnTimeoutId = setTimeout(spawnLoop, 100);
+            activeTimers.push(spawnTimeoutId);
+            return;
+        }
+        
+        // Spawn single obstacle (alternating lanes)
+        const lane = Math.random() < 0.5 ? 0 : 2;
+        spawnObstacleInLane(lane);
+        
+        // Schedule next spawn with shorter interval for continuous flow
+        const nextSpawnDelay = selectedDifficulty === 'easy' ? 1200 : selectedDifficulty === 'normal' ? 1000 : 800;
+        const spawnTimeoutId = setTimeout(spawnLoop, nextSpawnDelay);
+        activeTimers.push(spawnTimeoutId);
+    }
+    
+    // Start the continuous spawning loop
+    spawnLoop();
+}
+
+function spawnObstacleInLane(lane) {
+    // Random obstacle type: use original or sec obstacles
+    const useSecObstacle = Math.random() < 0.5;
+    const imageName = lane === 0 
+        ? (useSecObstacle ? 'secleftobs.png' : 'leftobstacle.png')
+        : (useSecObstacle ? 'secrightobs.png' : 'rightobstacle.png');
+    
+    console.log(`Spawning obstacle in lane ${lane}: ${imageName}`); // DEBUG
+    
+    const obstacle = document.createElement('img');
+    obstacle.src = `images/${imageName}`;
+    obstacle.className = 'obstacle';
+    
+    // All obstacles start at top center (horizon point)
+    obstacle.style.top = '150px';
+    obstacle.style.left = '50%';
+    obstacle.style.transform = 'translateX(-50%)';
+    obstacle.style.width = '30px'; // Start very small for 3D effect
+    obstacle.style.height = 'auto';
+    
+    gameCanvas.appendChild(obstacle);
+    
+    const obstacleData = {
+        element: obstacle,
+        lane: lane,
+        top: 150,        // Starting Y position
+        leftPercent: 50, // Starting X position (center)
+        size: 30,        // Starting size
+        progress: 0,     // 0 to 1, tracks movement progress
+        hit: false
+    };
+    
+    obstacles.push(obstacleData);
+}
+
+// Game loop
+function startGameLoop() {
+    let lastTime = Date.now();
+    
+    function loop() {
+        if (!gameStarted || gameOver || isPaused) {
+            requestAnimationFrame(loop);
+            return;
+        }
+        
+        const currentTime = Date.now();
+        const elapsedTime = currentTime - gameStartTime;
+        
+        // Check win condition
+        if (elapsedTime >= winDuration) {
+            showLevelComplete();
+            return;
+        }
+        
+        // Update obstacles
+        updateObstacles();
+        
+        requestAnimationFrame(loop);
+    }
+    
+    loop();
+}
+
+// Keyboard controls - track key states
+window.addEventListener("keydown", (e) => {
+    keys[e.key] = true;
+});
+
+window.addEventListener("keyup", (e) => {
+    keys[e.key] = false;
+});
+
+function startCountdown(callback) {
+    currentGameState = 'countdown'; // Set game state to countdown
+    const countdownEl = document.getElementById("countdown");
+    const steps = ["Ready...", "3", "2", "1", "GO!"];
+    let i = 0;
+
+    // Play countdown audio when countdown starts
+    countdownAudio = new Audio('recommendations/countdown.mp3');
+    const sfxVolume = parseInt(localStorage.getItem("soundVolume") || "70", 10) / 100;
+    countdownAudio.volume = 0.8 * sfxVolume; // Base volume 0.8, scaled by SFX slider
+    countdownAudio.play().catch(err => console.warn("Countdown audio play blocked:", err));
+
+    function showNext() {
+        // Check if game is paused - if paused, wait and check again
+        if (isPaused) {
+            setTimeout(() => showNext(), 100);
+            return;
+        }
+        
+        if (i < steps.length) {
+            countdownEl.textContent = steps[i];
+            countdownEl.style.opacity = 1;
+            countdownEl.style.transform = "translate(-50%, -50%) scale(1.2)";
+            
+            // When "GO!" appears, play the Level 3 music and video
+            if (steps[i] === "GO!") {
+                level3Music.currentTime = 0;
+                level3Music.volume = musicSlider.value / 100 || 0.7;
+                level3Music.play().catch(err => console.warn("Autoplay blocked:", err));
+                
+                // Stop music after 2 minutes (120 seconds)
+                const musicTimeoutId = setTimeout(() => {
+                    if (!level3Music.paused) {
+                        level3Music.pause();
+                        level3Music.currentTime = 0;
+                    }
+                }, 120000); // 120000ms = 2 minutes
+                activeTimers.push(musicTimeoutId);
+                
+                // Start video background
+                if (bgVideo) {
+                    bgVideo.play().catch(err => console.warn("Video autoplay blocked:", err));
+                }
+                // Start running animation immediately
+                startRunningAnimation();
+            }
+
+            const timeoutId = setTimeout(() => {
+                countdownEl.style.opacity = 0;
+                countdownEl.style.transform = "translate(-50%, -50%) scale(0.8)";
+                i++;
+                setTimeout(showNext, 400);
+            }, 700);
+            activeTimers.push(timeoutId);
+        } else {
+            countdownAudio = null; // Clear audio reference when done
+            currentGameState = 'playing'; // Set game state to playing
+            if (callback) callback();
+        }
+    }
+    showNext();
+}
+
+// Hearts update function - Level 2 Style (lose from left to right)
+function updateHearts() {
+    const totalHearts = heartElements.length;
+    const lostHearts = totalHearts - hearts;
+    
+    for (let i = 0; i < heartElements.length; i++) {
+        if (i < lostHearts) {
+            heartElements[i].textContent = '🤍'; // White heart for lost lives (from left)
+        } else {
+            heartElements[i].textContent = '❤️'; // Red heart for remaining lives (from right)
+        }
+    }
+}
+
+function showFeedback(isCorrect) {
+    const feedbackEl = document.getElementById("feedback-popup");
+    feedbackEl.textContent = isCorrect ? "✓ Avoided!" : "✗ Hit!";
+    feedbackEl.style.color = isCorrect ? "#0f0" : "#f00";
+    feedbackEl.style.opacity = "1";
+    feedbackEl.style.transform = "translateX(-50%) translateY(0)";
+    
+    // Play popup notification sound
+    const popupSound = new Audio('recommendations/popupnotif.mp3');
+    const sfxVolume = parseInt(localStorage.getItem("soundVolume") || "70", 10) / 100;
+    popupSound.volume = 0.6 * sfxVolume; // Base volume 0.6, scaled by SFX slider
+    popupSound.play().catch(err => console.warn("Popup sound play blocked:", err));
+    
+    setTimeout(() => {
+        feedbackEl.style.opacity = "0";
+        feedbackEl.style.transform = "translateX(-50%) translateY(-30px)";
+    }, 1000);
+}
+
+// Tempo Mastered - Show popup then quiz (Level 1 & 2 style)
+function tempoMastered() {
+    currentGameState = 'tempo_mastered'; // Set game state to tempo mastered
+    
+    // Stop the music before questions
+    if (level3Music && !level3Music.paused) {
+        level3Music.pause();
+        level3Music.currentTime = 0;
+    }
+    
+    const tempoMasteredPopup = document.getElementById("tempo-mastered");
+    const preQuestionPopup = document.getElementById("pre-question-popup");
+    
+    // Show Tempo Mastered popup
+    tempoMasteredPopup.style.opacity = "1";
+    tempoMasteredPopup.style.transform = "translate(-50%, -50%) scale(1.2)";
+    
+    // Play tempo mastered sound effect
+    const tempoMasteredSound = new Audio('recommendations/popupnotif.mp3');
+    const sfxVolume = parseInt(localStorage.getItem("soundVolume") || "70", 10) / 100;
+    tempoMasteredSound.volume = 0.8 * sfxVolume;
+    tempoMasteredSound.play().catch(err => console.warn("Tempo mastered sound play blocked:", err));
+    
+    setTimeout(() => {
+        tempoMasteredPopup.style.opacity = "0";
+        tempoMasteredPopup.style.transform = "translate(-50%, -50%) scale(0.8)";
+        
+        // Show pre-question popup, then start question phase
+        if (preQuestionPopup) {
+            // Play time to test sound
+            const timeToTestSound = new Audio('recommendations/timetotest.mp3');
+            const sfxVolume = parseInt(localStorage.getItem("soundVolume") || "70", 10) / 100;
+            timeToTestSound.volume = 0.7 * sfxVolume; // Base volume 0.7, scaled by SFX slider
+            timeToTestSound.play().catch(err => console.warn("Time to test sound play blocked:", err));
+            
+            preQuestionPopup.classList.add("show");
+        setTimeout(() => {
+                preQuestionPopup.classList.remove("show");
+                goToQuestionPhase();
+            }, 2000);
+        } else {
+            goToQuestionPhase();
+        }
+    }, 3000);
+}
+
+// === QUESTION PHASE (same neon design as Levels 1 & 2) ===
+const questionsData = [
+    {
+        text: "1. Do you prefer fast songs that give energy or slow songs that feel calming?",
+        options: ["Fast and energetic", "Slow and calming", "No preference", "Others"]
+    },
+    {
+        text: "2. When you feel sad, do you listen to slow songs or faster ones to lift your mood?",
+        options: ["Slow songs", "Fast songs", "I don't listen to music when I'm sad", "Others"]
+    },
+    {
+        text: "3. Do you enjoy music that feels super energetic or music with a steady pace?",
+        options: ["Super energetic", "Steady pace", "Both", "Others"]
+    }
+];
+
+let currentQuestionIndex = 0;
+const playerAnswers = [];
+
+// Function to load saved answers
+function loadSavedAnswers() {
+    const saved = localStorage.getItem("level3Answers");
+    if (saved) {
+        const parsed = JSON.parse(saved);
+        playerAnswers.length = 0; // Clear current array
+        playerAnswers.push(...parsed); // Load saved answers
+        console.log("Level 3 answers loaded:", playerAnswers);
+        return true;
+    }
+    return false;
+}
+
+// Function to view saved answers (available in console)
+function viewSavedAnswers() {
+    const saved = localStorage.getItem("level3Answers");
+    if (saved) {
+        const answers = JSON.parse(saved);
+        console.log("=== LEVEL 3 SAVED ANSWERS ===");
+        answers.forEach((answer, index) => {
+            console.log(`Question ${index + 1}: ${answer || "(No answer)"}`);
+        });
+        console.log("Total answers saved:", answers.length);
+        return answers;
+    } else {
+        console.log("No saved answers found for Level 3");
+        return null;
+    }
+}
+
+// Make function globally accessible for debugging
+window.viewLevel3Answers = viewSavedAnswers;
+window.clearLevel3Answers = function() {
+    localStorage.removeItem("level3Answers");
+    console.log("Level 3 answers cleared from storage");
+};
+
+function showQuestion(index) {
+    if (index >= questionsData.length) {
+        console.log("Player Answers:", playerAnswers);
+        endOfQuestions();
+        return;
+    }
+
+    if (level3Music && !level3Music.paused) {
+        level3Music.pause();
+        level3Music.currentTime = 0;
+    }
+
+    const qData = questionsData[index];
+
+    const popup = document.createElement("div");
+    popup.className = "question-popup show";
+
+    const inner = document.createElement("div");
+    inner.className = "neon-popup";
+
+    const qText = document.createElement("h2");
+    qText.textContent = qData.text;
+    inner.appendChild(qText);
+
+    const optionsContainer = document.createElement("div");
+    optionsContainer.className = "options-container";
+    
+    qData.options.forEach(optText => {
+        const opt = document.createElement("div");
+        opt.className = "option";
+        opt.textContent = optText;
+        opt.addEventListener("click", () => {
+            inner.querySelectorAll(".option").forEach(o => o.classList.remove("selected"));
+            opt.classList.add("selected");
+            
+            // Remove any existing text input
+            const existingInput = optionsContainer.querySelector(".other-input");
+            if (existingInput) {
+                existingInput.remove();
+            }
+            
+            if (optText === "Others") {
+                // Set flag that player used "others" option
+                localStorage.setItem("usedOthers", "true");
+                
+                // Create text input for custom answer
+                const input = document.createElement("input");
+                input.type = "text";
+                input.className = "other-input";
+                input.placeholder = "Type your answer here...";
+                input.className = "other-input option"; // Use existing option classes
+                
+                input.addEventListener("input", () => {
+                    playerAnswers[index] = input.value.trim();
+                });
+                
+                input.addEventListener("focus", () => {
+                    input.style.borderColor = "#00bfff";
+                    input.style.boxShadow = "0 0 15px #00bfff";
+                });
+                
+                input.addEventListener("blur", () => {
+                    input.style.borderColor = "#ff4da6";
+                    input.style.boxShadow = "none";
+                });
+                
+                optionsContainer.appendChild(input);
+                input.focus();
+                playerAnswers[index] = ""; // Initialize as empty
+            } else {
+                // Set flag that player used regular option
+                localStorage.setItem("usedOthers", "false");
+                playerAnswers[index] = optText;
+            }
+            
+            // No scoring during questions - only artist-based scoring
+        });
+        optionsContainer.appendChild(opt);
+    });
+
+    inner.appendChild(optionsContainer);
+
+    const nextBtn = document.createElement("button");
+    nextBtn.className = "next-btn";
+    nextBtn.textContent = "Next";
+    nextBtn.addEventListener("click", () => {
+        // Check if "Others" is selected but input is empty
+        const selectedOption = inner.querySelector(".option.selected");
+        const otherInput = optionsContainer.querySelector(".other-input");
+        
+        if (selectedOption && selectedOption.textContent === "Others") {
+            if (!otherInput || otherInput.value.trim() === "") {
+                // Show error feedback
+                otherInput.style.borderColor = "#ff4444";
+                otherInput.style.boxShadow = "0 0 15px #ff4444";
+                otherInput.placeholder = "Please enter your answer...";
+                
+                setTimeout(() => {
+                    otherInput.style.borderColor = "#ff4da6";
+                    otherInput.style.boxShadow = "none";
+                    otherInput.placeholder = "Type your answer here...";
+                }, 2000);
+                return; // Don't proceed
+            }
+        }
+        
+        popup.remove();
+        currentQuestionIndex++;
+        showQuestion(currentQuestionIndex);
+    });
+    inner.appendChild(nextBtn);
+
+    popup.appendChild(inner);
+    document.body.appendChild(popup);
+}
+
+function goToQuestionPhase() {
+    currentGameState = 'questions'; // Set game state to questions
+    playLobbyBgmInLevel();
+    
+    // Try to load previously saved answers
+    const hasSavedAnswers = loadSavedAnswers();
+    if (hasSavedAnswers) {
+        console.log("Found saved answers, starting from first question");
+        currentQuestionIndex = 0;
+    } else {
+        console.log("No saved answers found, starting fresh");
+        currentQuestionIndex = 0;
+    }
+    
+    showQuestion(currentQuestionIndex);
+}
+
+function endOfQuestions() {
+    console.log("Questions complete! Showing artist selection...");
+    
+    // Save player answers to localStorage
+    localStorage.setItem("level3Answers", JSON.stringify(playerAnswers));
+    console.log("Level 3 answers saved:", playerAnswers);
+    
+    // Process answers for scoring
+    processLevel3Answers();
+    
+    const artistPopup = document.getElementById("artist-popup");
+    const artistContainer = document.getElementById("artist-container");
+    const artistConfirmBtn = document.getElementById("artist-confirm-btn");
+    
+    // Get the stored difficulty and load corresponding artists
+    const storedDifficulty = localStorage.getItem("level3ArtistDifficulty") || "EASY";
+    console.log("Loading artists for difficulty:", storedDifficulty);
+    loadArtistsByDifficulty(storedDifficulty);
+    
+    // Show the popup box first
+    artistPopup.classList.add("show");
+    
+    // Wait then show the artists and confirm button (for fade-in animation)
+    setTimeout(() => {
+        artistContainer.classList.add("show");
+        artistConfirmBtn.classList.add("show");
+        setupArtistSelection();
+    }, 500);
+}
+
+let selectedArtist = null;
+
+// Level 3 Artist Data by Difficulty
+const artistData = {
+    EASY: [
+        { name: "Alamat", folder: "alamat" },
+        { name: "C.A.S", folder: "cas" },
+        { name: "Doja Cat", folder: "doja" },
+        { name: "Parokya Ni Edgar", folder: "parokya" },
+        { name: "PartyNextDoor", folder: "partynextdoor" }
+    ],
+    NORMAL: [
+        { name: "Al James", folder: "aljames" },
+        { name: "Ateez", folder: "ateez" },
+        { name: "Niki", folder: "niki" },
+        { name: "U.D.D", folder: "udd" },
+        { name: "Unique Salonga", folder: "unique" }
+    ],
+    HARD: [
+        { name: "Eraserheads", folder: "eraserheads" },
+        { name: "Hev Abi", folder: "hev" },
+        { name: "IU", folder: "iu" },
+        { name: "Joji", folder: "joji" },
+        { name: "The Weeknd", folder: "theweeknd" }
+    ]
+};
+
+// Function to load artists based on difficulty
+function loadArtistsByDifficulty(difficulty) {
+    const artistContainer = document.getElementById("artist-container");
+    artistContainer.innerHTML = "";
+    
+    const savedAnswers = localStorage.getItem("level3Answers");
+    let playerAnswers = [];
+    
+    if (savedAnswers) {
+        try {
+            playerAnswers = JSON.parse(savedAnswers);
+        } catch (e) {
+            console.error("Error parsing saved answers:", e);
+        }
+    }
+    
+    let selectedArtists = [];
+    if (playerAnswers.length > 0) {
+        selectedArtists = getArtistsBasedOnAnswers(3, playerAnswers);
+    }
+    
+    if (selectedArtists.length === 0) {
+        const allArtists = [...artistData.EASY, ...artistData.NORMAL, ...artistData.HARD];
+        const shuffledArtists = allArtists.sort(() => Math.random() - 0.5);
+        selectedArtists = shuffledArtists.slice(0, 5).map(artist => artist.folder);
+    }
+    
+    selectedArtists.forEach(artistFolder => {
+        let artistInfo = null;
+        for (const diff in artistData) {
+            const found = artistData[diff].find(a => a.folder === artistFolder);
+            if (found) {
+                artistInfo = found;
+                break;
+            }
+        }
+        
+        if (!artistInfo) {
+            artistInfo = { name: artistFolder.charAt(0).toUpperCase() + artistFolder.slice(1), folder: artistFolder };
+        }
+        
+        const artistCard = document.createElement("div");
+        artistCard.className = "artist-card";
+        artistCard.dataset.artist = artistFolder;
+        
+        let artistDifficulty = null;
+        for (const diff in artistData) {
+            if (artistData[diff].some(a => a.folder === artistFolder)) {
+                artistDifficulty = diff;
+                break;
+            }
+        }
+        
+        artistCard.innerHTML = `<img src="level3artists/${artistDifficulty}/${artistFolder}.jpg" onerror="this.src='level3artists/${artistDifficulty}/${artistFolder}.png'; console.error('Failed to load level3artists/${artistDifficulty}/${artistFolder}.jpg, trying .png');" alt="${artistInfo.name}"><p>${artistInfo.name}</p>`;
+        artistContainer.appendChild(artistCard);
+    });
+}
+
+// Process Level 3 answers for scoring
+function processLevel3Answers() {
+    console.log("Processing Level 3 answers for scoring...");
+    
+    playerAnswers.forEach((answer, index) => {
+        if (answer) {
+            const answerType = determineAnswerType(answer, 3);
+            console.log(`Level 3 Question ${index + 1}: "${answer}" -> ${answerType}`);
+            
+            // Add points for each answer (no artist yet)
+            genreScoring.addPoints(3, answerType, null);
+        }
+    });
+}
+
+// Artist selection click handlers
+function setupArtistSelection() {
+    const artistCards = document.querySelectorAll(".artist-card");
+    const artistConfirmBtn = document.getElementById("artist-confirm-btn");
+    const artistPopup = document.getElementById("artist-popup");
+    
+    artistCards.forEach(card => {
+        card.style.pointerEvents = "auto";
+        card.style.cursor = "pointer";
+        
+        card.addEventListener("click", (e) => {
+            e.stopPropagation();
+            
+            // Check if clicking on the image or if card is already selected
+            const isImageClick = e.target.tagName === 'IMG';
+            const isAlreadySelected = card.classList.contains("selected");
+            
+            if (isImageClick && !isAlreadySelected) {
+                // Show description popup when clicking on artist image
+                const artistName = card.dataset.artist;
+                showArtistDescription(artistName);
+                return;
+            }
+            
+            // Remove selected from all cards
+            artistCards.forEach(c => c.classList.remove("selected"));
+            
+            // Add selected to clicked card
+            card.classList.add("selected");
+            selectedArtist = card.dataset.artist;
+            
+            // Enable confirm button
+            if (artistConfirmBtn) {
+                artistConfirmBtn.disabled = false;
+            }
+        });
+    });
+    
+    // Confirm button handler
+    if (artistConfirmBtn) {
+        artistConfirmBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (!selectedArtist) return;
+            
+            localStorage.setItem("selectedArtistLevel3", selectedArtist);
+            console.log("Artist confirmed:", selectedArtist);
+            
+            // Add scoring based on selected artist only (answers already scored)
+            genreScoring.addPoints(3, null, selectedArtist);
+            
+            // Close artist popup
+            artistPopup.classList.remove("show");
+            
+            // Show Level 3 Complete popup
+            setTimeout(() => {
+                showLevelComplete();
+            }, 500);
+        });
+    }
+}
+
+function showRetryPopup() {
+    const retryPopup = document.getElementById("retry-popup");
+    retryPopup.classList.add("show");
+
+    const retryBtn = document.getElementById("retry-btn");
+    retryBtn.addEventListener("click", () => {
+        // Play tap button sound with delay for navigation
+        const tapSound = new Audio('recommendations/tapbutton.mp3');
+        const sfxVolume = parseInt(localStorage.getItem("soundVolume") || "70", 10) / 100;
+        tapSound.volume = 0.6 * sfxVolume; // Base volume 0.6, scaled by SFX slider
+        tapSound.play().then(() => {
+            console.log("Retry button sound played successfully");
+            // Navigate after sound plays
+            setTimeout(() => {
+                location.reload();
+            }, 100);
+        }).catch(err => {
+            console.warn("Retry button sound play blocked:", err);
+            // Still navigate even if sound fails
+            location.reload();
+        });
+    });
+}
+
+function showLevelComplete() {
+    gameOver = true;
+    gameStarted = false;
+    isRunning = false;
+    
+    const completePopup = document.getElementById("level-complete-popup");
+    completePopup.classList.add("show");
+
+    const nextLevelBtn = document.getElementById("next-level-btn");
+    nextLevelBtn.addEventListener("click", () => {
+        // Play tap button sound
+        const tapSound = new Audio('recommendations/tapbutton.mp3');
+        tapSound.volume = 0.6;
+        tapSound.play().catch(err => console.warn("Tap button sound play blocked:", err));
+        
+        // Mark Level 3 as completed
+        localStorage.setItem("level3Completed", "true");
+        
+        // Go to Level 4
+        window.location.href = "level4.html";
+    });
+}
+    </script>
+</body>
+</html>

@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Outputbg Results Test</title>
+    <script src="scoring.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Comic Sans MS', sans-serif;
+            overflow: hidden;
+        }
+        
+        #outputbg-image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: 1;
+        }
+        
+        .player-name-container {
+            position: fixed;
+            top: 20px;
+            left: 30%;
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            border-radius: 15px;
+            padding: 15px 25px;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            z-index: 3;
+            opacity: 0;
+            animation: fadeInSlide 0.8s ease-out 0.3s forwards;
+        }
+        
+        .player-name {
+            font-family: cursive;
+            font-size: 1.8em;
+            color: #FFF;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.7);
+        }
+        
+        .result-container {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80%;
+            max-width: 600px;
+            text-align: center;
+            z-index: 2;
+            color: white;
+            font-family: 'Comic Sans MS', sans-serif;
+        }
+        
+        .result-title {
+            font-size: 2em;
+            font-weight: bold;
+            color: #FFF;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.7);
+            margin-bottom: 20px;
+            margin-top: -120px;
+            margin-left: 320px;
+            text-align: left;
+            white-space: nowrap;
+            opacity: 1;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .result-description {
+            font-size: 1.6em;
+            color: #F3E8FF;
+            line-height: 1.3;
+            margin-bottom: 20px;
+            margin-top: 80px;
+            width: 700px;
+            height: auto;
+            margin-left: auto;
+            margin-right: auto;
+            transform: translateX(20px);
+            opacity: 1;
+        }
+        
+        .seemore-btn {
+            width: 120px;
+            height: auto;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .seemore-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .artists-section {
+            position: fixed;
+            top: 75%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 30002;
+            opacity: 1;
+        }
+        
+        .buttons-container {
+            position: fixed;
+            bottom: 50px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 30002;
+            opacity: 1;
+        }
+        
+        .action-btn {
+            width: 250px;
+            height: auto;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+        }
+        
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        @keyframes fadeInPop {
+            0% {
+                opacity: 1;
+            }
+            70% {
+                transform: scale(1.1);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+        
+        @keyframes fadeInSlide {
+            0% {
+                opacity: 0;
+            }
+            100% {
+                opacity: 1;
+            }
+        }
+        
+        @keyframes zoomInOut {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.1);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+    </style>
+</head>
+<body>
+    <video id="outputbg-image" autoplay muted loop>
+        <source src="tutsvideos/outputbg.mp4" type="video/mp4">
+    </video>
+    
+    <div class="result-container" id="title-container">
+        <h1 class="result-title" id="result-title"></h1>
+    </div>
+    
+    <div class="result-container" id="description-container">
+        <p class="result-description" id="result-description"></p>
+    </div>
+    
+    <div class="artists-section">
+        <img src="artistresult/seemorebut.png" alt="See More" class="seemore-btn" onclick="seeMore()">
+    </div>
+    
+    <div class="buttons-container" id="buttons-container">
+    </div>
+
+    <script>
+        // Preload tap sound to ensure it's ready
+        const tapSound = new Audio('recommendations/tapbutton.mp3');
+        tapSound.volume = 0.6;
+        tapSound.load(); // Preload the audio
+        
+        // Genre results with dynamic player name
+        const playerName = localStorage.getItem("playerName") || "Player";
+        
+        // Check if player used "others" option
+        const usedOthers = localStorage.getItem("usedOthers") === "true";
+        console.log("🔍 usedOthers flag:", localStorage.getItem("usedOthers"));
+        console.log("🔍 usedOthers boolean:", usedOthers);
+        
+        // Original descriptions for when players choose from given options
+        const originalGenreResults = {
+            hipHop: {
+                title: "Hip-Hop Lover",
+                description: [`Nice, ${playerName}! You're a Hip-Hop lover! You enjoy strong beats that keep you moving and full of energy. Music for you is all about rhythm, hype, and confidence. Keep vibin' to the flow!`, `However, your musical interests are still flexible. Based on your answers to the questions and your listening behavior, your preferences can still shift and adapt to different styles depending on the mood, themes, or sound you connect with.`],
+                artists: ["Drake", "Travis Scott", "Kendrick Lamar", "Nicki Minaj", "21 Savage"]
+            },
+            rnb: {
+                title: "R&B Soul",
+                description: [`Great job, ${playerName}! You connect with R&B. You love smooth rhythms and emotional vibes that touch the heart. Music for you is soulful, chill, and full of feeling. Keep letting the music speak for your soul!`, `However, your musical interests are still flexible. Based on your answers to the questions and your listening behavior, your preferences can still shift and adapt to different styles depending on the mood, themes, or sound you connect with.`],
+                artists: ["SZA", "Brent Faiyaz", "H.E.R.", "Giveon", "Daniel Caesar"]
+            },
+            rock: {
+                title: "Rock Energy",
+                description: [`Awesome, ${playerName}! You're a Rock fan! You live for music that pumps you up, from fast beats to powerful guitar riffs. Music for you is bold, loud, and unstoppable. Rock on!`, `However, your musical interests are still flexible. Based on your answers to the questions and your listening behavior, your preferences can still shift and adapt to different styles depending on the mood, themes, or sound you connect with.`],
+                artists: ["Foo Fighters", "Green Day", "Paramore", "Arctic Monkeys", "Red Hot Chili Peppers"]
+            },
+            kpop: {
+                title: "K-Pop Melody",
+                description: [`Amazing, ${playerName}! You shine with K-Pop! You enjoy fun, catchy, and emotional melodies that are full of excitement. Music for you is colorful, dynamic, and unforgettable. Keep shining bright!`, `However, your musical interests are still flexible. Based on your answers to the questions and your listening behavior, your preferences can still shift and adapt to different styles depending on the mood, themes, or sound you connect with.`],
+                artists: ["BTS", "BLACKPINK", "TWICE", "SEVENTEEN", "EXO"]
+            },
+            indie: {
+                title: "Indie / Lo-fi Vibes",
+                description: [`Well done, ${playerName}! You're into Indie and Lo-fi. You love unique sounds, calm voices, and dreamy vibes. Music for you is creative, relaxing, and meaningful. Stay chill and keep the good vibes flowing!`, `However, your musical interests are still flexible. Based on your answers to the questions and your listening behavior, your preferences can still shift and adapt to different styles depending on the mood, themes, or sound you connect with.`],
+                artists: ["Clairo", "Cigarettes After Sex", "Beabadoobee", "Rex Orange County", "Joji"]
+            },
+            ppop: {
+                title: "P-Pop Pride",
+                description: [`Incredible, ${playerName}! You represent P-Pop pride! You love authentic Filipino sound that combines modern beats with cultural heart. Music for you is passionate, relatable, and proudly Pinoy. Keep supporting local talent!`, `However, your musical interests are still flexible. Based on your answers to the questions and your listening behavior, your preferences can still shift and adapt to different styles depending on the mood, themes, or sound you connect with.`],
+                artists: ["BINI", "SB19", "Alamat", "PAROKYA NI EDGAR", "BGYO"]
+            }
+        };
+        
+        // "Others" descriptions for when players write their own answers (split into two sentences for transition)
+        const othersGenreResults = {
+            hipHop: {
+                title: "Hip-Hop Lover",
+                description: [`Nice, ${playerName}! Based on overall response patterns, the strongest match is Hip-Hop. A clear preference for strong beats, hype energy, and confident rhythm shows a natural connection to this genre.`, `However, some answers also suggest openness to different musical styles, meaning taste is flexible and not limited to Hip-Hop alone. Keep vibin' and exploring new sounds!`],
+                artists: ["Drake", "Travis Scott", "Kendrick Lamar", "Nicki Minaj", "21 Savage"]
+            },
+            rnb: {
+                title: "R&B Soul",
+                description: [`Great job, ${playerName}! Based on overall response patterns, the strongest match is R&B. A love for smooth rhythms and emotional vibes shows a deep connection to soulful and expressive music.`, `However, certain responses also reveal curiosity toward other genres, meaning musical taste is balanced and open beyond R&B. Keep letting music speak to your soul!`],
+                artists: ["SZA", "Brent Faiyaz", "H.E.R.", "Giveon", "Daniel Caesar"]
+            },
+            rock: {
+                title: "Rock Energy",
+                description: [`Awesome, ${playerName}! Based on overall response patterns, the strongest match is Rock. A strong attraction to energetic tempo, powerful sounds, and bold musical expression shows a natural Rock spirit.`, `However, some answers suggest flexibility and interest in different musical moods, meaning taste goes beyond just Rock. Stay loud and keep exploring!`],
+                artists: ["Foo Fighters", "Green Day", "Paramore", "Arctic Monkeys", "Red Hot Chili Peppers"]
+            },
+            kpop: {
+                title: "K-Pop Melody",
+                description: [`Amazing, ${playerName}! Based on overall response patterns, the strongest match is K-Pop. A clear preference for catchy melodies, emotional moments, and exciting musical dynamics reflects strong alignment with this vibrant genre.`, `However, several responses also show openness to other music styles, meaning taste is diverse and evolving beyond K-Pop. Keep shining and discovering new vibes!`],
+                artists: ["BTS", "BLACKPINK", "TWICE", "SEVENTEEN", "EXO"]
+            },
+            indie: {
+                title: "Indie / Lo-fi Vibes",
+                description: [`Well done, ${playerName}! Based on overall response patterns, the strongest match is Indie and Lo-fi. A love for dreamy sounds, calm voices, and unique musical textures shows a strong connection to relaxed and creative music.`, `However, some responses also suggest interest in different energies and genres, meaning taste is flexible and open to new sounds beyond Indie. Stay chill and keep exploring!`],
+                artists: ["Clairo", "Cigarettes After Sex", "Beabadoobee", "Rex Orange County", "Joji"]
+            },
+            ppop: {
+                title: "P-Pop Pride",
+                description: [`Incredible, ${playerName}! Based on overall response patterns, the strongest match is P-Pop. A clear love for Filipino sound, cultural pride, and modern local beats shows strong connection to authentic Pinoy music.`, `However, some responses also suggest openness to international sounds, meaning taste is global-minded while staying rooted in local pride. Keep supporting OPM and exploring new vibes!`],
+                artists: ["BINI", "SB19", "Alamat", "PAROKYA NI EDGAR", "BGYO"]
+            }
+        };
+        
+        // High Options Score descriptions (when options score > artist score)
+        const highOptionsScoreResults = {
+            hipHop: {
+                title: "Hip-Hop Lover",
+                description: [`Nice, ${playerName}! Based on overall response patterns, the strongest match is Hip-Hop. A clear preference for strong beats, hype energy, and confident rhythm shows a natural connection to this genre.`, `However, your musical interests are still flexible. Based on your answers to the questions and your listening behavior, your preferences can still shift and adapt to different styles depending on the mood, themes, or sound you connect with.`],
+                artists: ["Drake", "Travis Scott", "Kendrick Lamar", "Nicki Minaj", "21 Savage"]
+            },
+            rnb: {
+                title: "R&B Soul",
+                description: [`Great job, ${playerName}! Based on overall response patterns, the strongest match is R&B. A love for smooth rhythms and emotional vibes shows a deep connection to soulful and expressive music.`, `However, your musical interests are still flexible. Based on your answers to the questions and your listening behavior, your preferences can still shift and adapt to different styles depending on the mood, themes, or sound you connect with.`],
+                artists: ["SZA", "Brent Faiyaz", "H.E.R.", "Giveon", "Daniel Caesar"]
+            },
+            rock: {
+                title: "Rock Energy",
+                description: [`Awesome, ${playerName}! Based on overall response patterns, the strongest match is Rock. A strong attraction to energetic tempo, powerful sounds, and bold musical expression shows a natural Rock spirit.`, `However, your musical interests are still flexible. Based on your answers to the questions and your listening behavior, your preferences can still shift and adapt to different styles depending on the mood, themes, or sound you connect with.`],
+                artists: ["Foo Fighters", "Green Day", "Paramore", "Arctic Monkeys", "Red Hot Chili Peppers"]
+            },
+            kpop: {
+                title: "K-Pop Melody",
+                description: [`Amazing, ${playerName}! Based on overall response patterns, the strongest match is K-Pop. A clear preference for catchy melodies, emotional moments, and exciting musical dynamics reflects strong alignment with this vibrant genre.`, `However, your musical interests are still flexible. Based on your answers to the questions and your listening behavior, your preferences can still shift and adapt to different styles depending on the mood, themes, or sound you connect with.`],
+                artists: ["BTS", "BLACKPINK", "TWICE", "SEVENTEEN", "EXO"]
+            },
+            indie: {
+                title: "Indie / Lo-fi Vibes",
+                description: [`Well done, ${playerName}! Based on overall response patterns, the strongest match is Indie and Lo-fi. A love for dreamy sounds, calm voices, and unique musical textures shows a strong connection to relaxed and creative music.`, `However, your musical interests are still flexible. Based on your answers to the questions and your listening behavior, your preferences can still shift and adapt to different styles depending on the mood, themes, or sound you connect with.`],
+                artists: ["Clairo", "Cigarettes After Sex", "Beabadoobee", "Rex Orange County", "Joji"]
+            },
+            ppop: {
+                title: "P-Pop Pride",
+                description: [`Incredible, ${playerName}! Based on overall response patterns, the strongest match is P-Pop. A clear love for Filipino sound, cultural pride, and modern local beats shows strong connection to authentic Pinoy music.`, `However, your musical interests are still flexible. Based on your answers to the questions and your listening behavior, your preferences can still shift and adapt to different styles depending on the mood, themes, or sound you connect with.`],
+                artists: ["BINI", "SB19", "Alamat", "PAROKYA NI EDGAR", "BGYO"]
+            }
+        };
+        
+        // Choose which set of results to use based on conditions
+        const scores = genreScoring.getScores();
+        const winningGenre = genreScoring.getWinningGenre();
+        const optionsScore = scores.options;
+        const artistScore = scores.artists;
+        
+        // Get the artist genre player selected most (for comparison)
+        const selectedArtistGenres = [];
+        console.log("🔍 Checking artist selections from all levels:");
+        for (let level = 1; level <= 5; level++) {
+            const selectedArtist = localStorage.getItem(`selectedArtistLevel${level}`);
+            console.log(`Level ${level} selected artist:`, selectedArtist);
+            if (selectedArtist) {
+                const artistGenre = getArtistGenre(selectedArtist);
+                console.log(`Level ${level} artist genre:`, artistGenre);
+                if (artistGenre) selectedArtistGenres.push(artistGenre);
+            }
+        }
+        
+        // Find most frequently selected artist genre
+        let mostSelectedGenre = null;
+        let maxCount = 0;
+        const genreCounts = {};
+        selectedArtistGenres.forEach(genre => {
+            genreCounts[genre] = (genreCounts[genre] || 0) + 1;
+            if (genreCounts[genre] > maxCount) {
+                maxCount = genreCounts[genre];
+                mostSelectedGenre = genre;
+            }
+        });
+        
+        console.log("🎯 Selected artist genres:", selectedArtistGenres);
+        console.log("📊 Genre counts:", genreCounts);
+        console.log("🏆 Most selected genre:", mostSelectedGenre);
+        console.log("🎵 Winning genre from answers:", winningGenre);
+        
+        let genreResults;
+        // Check if winning genre from answers matches the most selected artist genre
+        if (mostSelectedGenre && winningGenre !== mostSelectedGenre) {
+            // Answers don't match artist selection - show "however" description
+            genreResults = highOptionsScoreResults;
+        } else if (usedOthers) {
+            genreResults = othersGenreResults;
+        } else {
+            genreResults = originalGenreResults;
+        }
+        console.log("📝 Using description set:", 
+            (mostSelectedGenre && winningGenre !== mostSelectedGenre) ? "MISMATCH descriptions" : 
+            (usedOthers ? "OTHERS descriptions" : "ORIGINAL descriptions"));
+
+        // Display result function with animations
+        function displayResult() {
+            // Get actual scores from the game
+            const scores = genreScoring.getScores();
+            console.log('Final Genre Scores:', scores);
+            
+            const winningGenre = genreScoring.getWinningGenre();
+            console.log('Winning Genre:', winningGenre);
+            
+            const result = genreResults[winningGenre];
+            
+            // Animate title
+            const title = document.getElementById('result-title');
+            title.textContent = result.title;
+            gsap.to(title, {
+                y: 0,
+                opacity: 1,
+                duration: 1,
+                ease: "back.out(1.7)",
+                delay: 0.5
+            });
+            
+            // Animate description
+            const description = document.getElementById('result-description');
+            
+            // Check if this is an "Others" description (array) or regular description (string)
+            if (Array.isArray(result.description)) {
+                // Show first sentence immediately
+                description.textContent = result.description[0];
+                gsap.to(description, {
+                    y: 0,
+                    opacity: 1,
+                    duration: 0.8,
+                    ease: "power2.out",
+                    delay: 1
+                });
+                
+                // Show second sentence after 10 seconds (replaces first sentence)
+                setTimeout(() => {
+                    // Fade out first sentence
+                    gsap.to(description, {
+                        opacity: 0,
+                        y: 20,
+                        duration: 0.5,
+                        ease: "power2.in",
+                        onComplete: () => {
+                            // Change text to second sentence
+                            description.textContent = result.description[1];
+                            // Fade in second sentence
+                            gsap.fromTo(description, 
+                                {
+                                    opacity: 0,
+                                    y: -20
+                                },
+                                {
+                                    opacity: 1,
+                                    y: 0,
+                                    duration: 0.6,
+                                    ease: "back.out(1.2)"
+                                }
+                            );
+                        }
+                    });
+                }, 10000); // 10 seconds
+            } else {
+                // Regular description - show normally
+                description.textContent = result.description;
+                gsap.to(description, {
+                    y: 0,
+                    opacity: 1,
+                    duration: 0.8,
+                    ease: "power2.out",
+                    delay: 1
+                });
+            }
+        }
+
+        function seeMore() {
+            console.log("See More button clicked");
+            
+            // Use preloaded tap sound
+            tapSound.currentTime = 0; // Reset to start
+            tapSound.play().then(() => {
+                console.log("Tap sound played successfully");
+                // Navigate after sound plays
+                setTimeout(() => {
+                    window.location.href = 'artistouput.html';
+                }, 100);
+            }).catch(err => {
+                console.warn("Tap sound play failed:", err);
+                // Still navigate even if sound fails
+                window.location.href = 'artistouput.html';
+            });
+        }
+
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            // Play background music
+            const bgMusic = new Audio('questiontoartistmusic/qtoamusic.m4a');
+            bgMusic.loop = true;
+            bgMusic.volume = 0.5;
+            
+            // Start with volume at 0 and fade in
+            bgMusic.volume = 0;
+            bgMusic.play().then(() => {
+                // Fade in music
+                const fadeIn = setInterval(() => {
+                    if (bgMusic.volume < 0.5) {
+                        bgMusic.volume += 0.05;
+                    } else {
+                        clearInterval(fadeIn);
+                    }
+                }, 100);
+            });
+            
+            // Show results after a short delay to allow animations to start
+            setTimeout(displayResult, 500);
+            
+            // Handle page visibility changes
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    bgMusic.pause();
+                } else {
+                    bgMusic.play();
+                }
+            });
+        });
+    </script>
+</body>
+</html>

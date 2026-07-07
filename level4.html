@@ -1,0 +1,2794 @@
+<!DOCTYPE html>
+<html lang="en">
+<head> 
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lost Melody - Level 4</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        html, body {
+            height: 100vh;
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            font-family: 'Comic Sans MS', sans-serif;
+            overflow: hidden; /* no scroll bars */
+        }
+
+        /* X Button for Settings */
+        #settings-x-btn {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            width: 60px;
+            height: 60px;
+            cursor: pointer;
+            transition: transform 0.3s ease, filter 0.3s ease;
+            z-index: 30;
+            pointer-events: auto;
+        }
+
+        #settings-x-btn:hover {
+            transform: scale(1.2);
+            filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.8));
+        }
+
+        #bg-video {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;   /* fill screen while keeping aspect ratio */
+            transform: translate(-50%, -50%);
+            z-index: -1;          /* behind all other content */
+            pointer-events: none !important; /* Never block clicks */
+        }
+
+        .center-arrow { 
+            position: absolute; 
+            top: 48%; 
+            left: 50%; 
+            transform: translate(-50%, -50%); 
+            font-size: 99px; 
+            color: white; 
+            opacity: 0.7; 
+            user-select: none; 
+            pointer-events: none !important; /* Never block clicks */
+        }
+        
+        /* Ensure level4-container doesn't block when hidden */
+        #level4-container[style*="display: none"],
+        #level4-container:not([style*="display: block"]) {
+            pointer-events: none !important;
+            z-index: -1 !important;
+        }
+        
+        #level4-container[style*="display: block"] {
+            pointer-events: auto !important;
+            z-index: 1 !important;
+        } 
+
+        @keyframes bottomCorrectFlash { 
+            0% { transform: scale(1); filter: brightness(1); } 
+            50% { transform: scale(1.15) brightness(2.2); } 
+            100% { transform: scale(1); filter: brightness(1); } 
+        } 
+
+        .bottomWrong { 
+            animation: bottomWrongFlash 0.28s ease; 
+        } 
+
+        @keyframes bottomWrongFlash { 
+            0% { transform: scale(1); filter: brightness(1); } 
+            50% { transform: scale(0.85) brightness(0.45) saturate(3); } 
+            100% { transform: scale(1); filter: brightness(1); } 
+        }
+
+        /* --- LEVEL 4 INTRO VIDEO OVERLAY --- */ 
+        #level-intro-video-level4 {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 6000;
+            background: black;
+        }
+
+        #level-intro-video-level4.hidden {
+            display: none !important;
+        }
+
+        #level4-intro {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+        }
+        
+        /* Ensure level4-container doesn't block when hidden */
+        #level4-container[style*="display: none"],
+        #level4-container:not([style*="display: block"]) {
+            pointer-events: none !important;
+            z-index: -1 !important;
+            visibility: hidden !important;
+        }
+        
+        /* Ensure all children of level4-container are non-blocking when container is hidden */
+        #level4-container[style*="display: none"] *,
+        #level4-container:not([style*="display: block"]) * {
+            pointer-events: none !important;
+        }
+        
+        #level4-container[style*="display: block"] {
+            pointer-events: auto !important;
+            z-index: 1 !important;
+            visibility: visible !important;
+        }
+        
+        /* Ensure center-arrow never blocks clicks */
+        .center-arrow {
+            pointer-events: none !important;
+        }
+        
+        /* When difficulty screen is visible, ensure it's on top and clickable */
+        #difficulty-screen[style*="display: flex"],
+        #difficulty-screen[style*="display: block"] {
+            z-index: 5000 !important;
+            pointer-events: auto !important;
+        }
+        
+        
+        /* Ensure level4-container is always non-blocking when difficulty screen is shown */
+        #level4-container {
+            pointer-events: none !important;
+        }
+        
+        #level4-container[style*="display: block"] {
+            pointer-events: auto !important;
+        }
+
+        /* Difficulty selection screen */ 
+        #difficulty-screen { 
+            position: fixed; 
+            top: 0; 
+            left: 0; 
+            width: 100vw; 
+            height: 100vh; 
+            display: none; 
+            z-index: 999999; 
+        } 
+        
+        #difficulty-screen .difficulty-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        #difficulty-screen .difficulty-buttons {
+            position: absolute;
+            top: 54%;
+            left: 53%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            gap: 2vw;
+            z-index: 2002;
+        }
+        
+        #difficulty-screen .diff-btn {
+            width: auto;
+            height: 60px;
+            object-fit: contain;
+            cursor: pointer;
+            transition: transform 0.25s ease, filter 0.25s ease;
+            pointer-events: auto;
+            margin: -10px;
+        }
+        
+        #difficulty-screen .diff-btn:hover {
+            transform: scale(1.3);
+            filter: brightness(1.5);
+            box-shadow: 0 0 10px rgba(255,255,255,0.6);
+        }
+        
+        #difficulty-screen .diff-btn:active {
+            transform: scale(1.15);
+        }
+
+        /* Countdown */
+        #countdown {
+            position: fixed;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: "Comic Sans MS", sans-serif;
+            font-size: 4rem;
+            color: #fff;
+            text-shadow: 0 0 20px #00bfff, 0 0 40px #ff4da6;
+            z-index: 3000;
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            pointer-events: none;
+        }
+
+        /* Hearts Indicator */
+        #hearts-indicator {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 10px;
+            z-index: 1200;
+            font-size: 40px;
+        }
+
+        #hearts-indicator .heart {
+            transition: all 0.3s ease;
+        }
+
+        /* Settings Icon */
+        #level4-settings-icon {
+            position: fixed;
+            top: 75px;
+            right: 10px;
+            font-size: 50px;
+            cursor: pointer;
+            z-index: 2000;
+            transition: all 0.3s ease;
+            opacity: 0;
+            user-select: none;
+            pointer-events: auto;
+        }
+
+        #level4-settings-icon.show {
+            opacity: 1;
+        }
+
+        #level4-settings-icon:hover {
+            transform: scale(1.2) rotate(90deg);
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.8));
+        }
+
+        /* Difficulty Display */
+        #difficulty-display-level4 {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 600;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        #difficulty-display-level4.show {
+            opacity: 1;
+        }
+
+        #difficulty-display-level4 img {
+            width: 120px;
+            height: auto;
+            filter: drop-shadow(0 0 10px rgba(255, 77, 166, 0.5));
+        }
+
+        /* Settings Overlay */
+        #settings-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            display: none;
+            z-index: 1999;
+            pointer-events: auto;
+        }
+
+        #settings-overlay.show {
+            display: block;
+        }
+
+        /* Settings Popup */
+        #settings-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.7);
+            background: transparent;
+            padding: 0;
+            border-radius: 10px;
+            z-index: 2000;
+            opacity: 0;
+            pointer-events: none;
+            width: 600px;
+            max-width: 95vw;
+            transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+        }
+
+        #settings-popup.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            pointer-events: auto;
+        }
+
+        .settings-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .settings-bg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .sliders {
+            position: absolute;
+            top: 65%;
+            left: 64%;
+            transform: translate(-50%, -50%);
+            width: 70%;
+            display: flex;
+            flex-direction: column;
+            gap: 75px;
+            text-align: left;
+            font-family: "Comic Sans MS", sans-serif;
+            color: #3b1b00;
+            font-weight: bold;
+            font-size: 1.2rem;
+            z-index: 10;
+        }
+
+        .sliders input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 80%;
+            height: 16px;
+            background: linear-gradient(to right, #ff4da6 50%, #b0b0b0 50%);
+            border-radius: 8px;
+            outline: none;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .sliders input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #ff4da6;
+            border: 2px solid white;
+            box-shadow: 0 0 5px rgba(0,0,0,0.4);
+            cursor: pointer;
+        }
+
+        .sliders input[type="range"]::-moz-range-thumb {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #ff4da6;
+            border: 2px solid white;
+            cursor: pointer;
+        }
+
+        /* Feedback Popup */
+        #feedback-popup {
+            position: fixed;
+            top: 5%;
+            left: 50%;
+            transform: translateX(-50%) translateY(-30px);
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(8px);
+            border-radius: 12px;
+            padding: 15px 40px;
+            font-family: "Comic Sans MS", sans-serif;
+            font-size: 1.5rem;
+            color: white;
+            text-align: center;
+            letter-spacing: 1px;
+            border: 2px solid transparent;
+            opacity: 0;
+            z-index: 2000;
+            transition: all 0.5s ease;
+            pointer-events: none;
+        }
+
+        #feedback-popup.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        #feedback-popup.success {
+            border-color: #00ffff;
+            box-shadow: 0 0 20px #00ffff, 0 0 40px #00bfff;
+            text-shadow: 0 0 10px #00ffff;
+        }
+
+        #feedback-popup.error {
+            border-color: #ff69b4;
+            box-shadow: 0 0 20px #ff69b4, 0 0 40px #ff1493;
+            text-shadow: 0 0 10px #ff69b4;
+        }
+
+        /* === Retry Popup === */
+        #retry-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0);
+            backdrop-filter: blur(0px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9000;
+            opacity: 0;
+            transition: opacity 0.6s ease, backdrop-filter 0.6s ease, background 0.6s ease;
+        }
+
+        #retry-popup.show {
+            display: flex;
+            opacity: 1;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+        }
+
+        .retry-content {
+            background: linear-gradient(135deg, rgba(30, 30, 50, 0.95) 0%, rgba(20, 20, 40, 0.98) 100%);
+            padding: 60px 80px;
+            border-radius: 30px;
+            text-align: center;
+            border: 4px solid;
+            border-image: linear-gradient(45deg, #ff4da6, #00bfff, #ff4da6) 1;
+            box-shadow: 0 0 60px rgba(255, 77, 166, 0.6), 0 0 100px rgba(0, 191, 255, 0.4);
+            transform: scale(0.5) translateY(-50px);
+            opacity: 0;
+            transition: all 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        #retry-popup.show .retry-content {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+
+        /* Level Complete Popup */
+        #level-complete-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at center, rgba(102, 126, 234, 0.25) 0%, rgba(0, 0, 0, 0.97) 100%);
+            backdrop-filter: blur(10px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 19000;
+        }
+
+        #level-complete-popup.show {
+            display: flex;
+        }
+
+        .level-complete-content {
+            background: linear-gradient(135deg, rgba(30, 30, 50, 0.95) 0%, rgba(20, 20, 40, 0.98) 100%);
+            padding: 70px 90px;
+            border-radius: 40px;
+            text-align: center;
+            box-shadow:
+                0 0 60px rgba(255, 77, 166, 0.6),
+                0 0 100px rgba(0, 191, 255, 0.4),
+                inset 0 0 60px rgba(102, 126, 234, 0.15);
+            animation: popInSmooth 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: 4px solid;
+            border-image: linear-gradient(45deg, #ff4da6, #00bfff, #ff4da6) 1;
+            pointer-events: auto;
+            position: relative;
+        }
+
+        @keyframes popInSmooth {
+            0% {
+                transform: scale(0.5) rotateY(90deg);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1) rotateY(0deg);
+                opacity: 1;
+            }
+        }
+
+        .complete-title {
+            font-family: "Comic Sans MS", sans-serif;
+            font-size: 4rem;
+            font-weight: bold;
+            margin: 0 0 25px 0;
+            position: relative;
+            z-index: 1;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .complete-title .gradient-text {
+            background: linear-gradient(90deg, #ff4da6, #00bfff, #ff4da6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 20px rgba(255, 77, 166, 0.8)) drop-shadow(0 0 30px rgba(0, 191, 255, 0.6));
+            animation: titleGlow 3s ease-in-out infinite;
+        }
+
+        .complete-title .emoji {
+            font-size: 4rem;
+            animation: emojiRotate 2s ease-in-out infinite;
+        }
+
+        @keyframes emojiRotate {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-15deg) scale(1.1); }
+            75% { transform: rotate(15deg) scale(1.1); }
+        }
+
+        @keyframes titleGlow {
+            0%, 100% {
+                filter: drop-shadow(0 0 20px rgba(255, 77, 166, 0.8)) drop-shadow(0 0 30px rgba(0, 191, 255, 0.6));
+            }
+            50% {
+                filter: drop-shadow(0 0 30px rgba(255, 77, 166, 1)) drop-shadow(0 0 45px rgba(0, 191, 255, 0.8));
+            }
+        }
+
+        .complete-message {
+            font-family: "Comic Sans MS", sans-serif;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #fff;
+            margin: 0 0 45px 0;
+            text-shadow:
+                0 0 10px rgba(255, 255, 255, 0.8),
+                0 0 20px rgba(102, 126, 234, 0.6);
+            position: relative;
+            z-index: 1;
+            letter-spacing: 1px;
+        }
+
+        .next-level-btn {
+            background: linear-gradient(135deg, #ff4da6 0%, #00bfff 50%, #ff4da6 100%);
+            background-size: 200% 200%;
+            border: none;
+            padding: 18px 55px;
+            border-radius: 50px;
+            color: #fff;
+            font-size: 1.4rem;
+            font-weight: bold;
+            cursor: pointer !important;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 25px rgba(255, 77, 166, 0.6), 0 0 50px rgba(0, 191, 255, 0.4);
+            animation: buttonShift 4s ease infinite;
+            pointer-events: auto !important;
+            z-index: 1000;
+            position: relative;
+            outline: none;
+            user-select: none;
+            letter-spacing: 2px;
+        }
+
+        @keyframes buttonShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .next-level-btn:hover {
+            transform: scale(1.08) translateY(-3px) !important;
+            box-shadow: 0 0 40px rgba(255, 77, 166, 0.8), 0 0 80px rgba(0, 191, 255, 0.6);
+        }
+
+        .next-level-btn:active {
+            transform: scale(1.03) translateY(-1px) !important;
+            box-shadow: 0 0 30px rgba(255, 77, 166, 0.7), 0 0 60px rgba(0, 191, 255, 0.5);
+        }
+
+        .retry-content h2 {
+            font-family: "Comic Sans MS", sans-serif;
+            font-size: 3rem;
+            color: #fff;
+            margin-bottom: 30px;
+            background: linear-gradient(90deg, #ff4da6, #00bfff, #ff4da6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        #retry-btn {
+            background: linear-gradient(135deg, #ff4da6 0%, #00bfff 50%, #ff4da6 100%);
+            background-size: 200% 200%;
+            border: none;
+            padding: 18px 50px;
+            border-radius: 50px;
+            color: #fff;
+            font-size: 1.4rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 25px rgba(255, 77, 166, 0.6), 0 0 50px rgba(0, 191, 255, 0.4);
+            animation: buttonShift 4s ease infinite;
+        }
+
+        @keyframes buttonShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #retry-btn:hover {
+            transform: scale(1.08) translateY(-3px);
+            box-shadow: 0 0 40px rgba(255, 77, 166, 0.8), 0 0 80px rgba(0, 191, 255, 0.6);
+        }
+
+        /* Melody Mastered Popup */
+        #melody-mastered {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(1);
+            font-family: "Comic Sans MS", sans-serif;
+            font-size: 4rem;
+            font-weight: bold;
+            color: #fff;
+            text-align: center;
+            text-shadow: 
+                0 0 10px #00bfff, 
+                0 0 20px #00bfff, 
+                0 0 30px #ff4da6, 
+                0 0 40px #ff4da6;
+            z-index: 3000;
+            opacity: 0;
+            transition: opacity 0.5s ease, transform 0.5s ease;
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        #melody-mastered.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1.2);
+        }
+
+        /* Pre-Question Popup */
+        #pre-question-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            font-size: 2.5rem;
+            font-family: "Comic Sans MS", sans-serif;
+            font-weight: bold;
+            color: #fff;
+            text-align: center;
+            text-shadow: 0 0 20px #ff4da6, 0 0 40px #00bfff;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 25px 50px;
+            border-radius: 20px;
+            border: 3px solid #00bfff;
+            box-shadow: 0 0 25px #00bfff, 0 0 45px #ff4da6;
+            opacity: 0;
+            z-index: 4050;
+            transition: all 0.6s ease-out;
+            pointer-events: none;
+        }
+
+        #pre-question-popup.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* Question Popup Styling */
+        .question-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0,0,0,0.75);
+            backdrop-filter: blur(6px);
+            z-index: 20000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .question-popup.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .neon-popup {
+            background: rgba(30, 30, 40, 0.85);
+            border-radius: 25px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow:
+                0 0 20px rgba(255, 105, 180, 0.5),
+                0 0 40px rgba(0, 191, 255, 0.4);
+            padding: 45px 35px;
+            width: 500px;
+            max-width: 90vw;
+            text-align: center;
+            color: white;
+            animation: zoomIn 0.4s ease forwards;
+            pointer-events: auto;
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .neon-popup h2 {
+            font-family: "Poppins", "Comic Sans MS", sans-serif;
+            font-size: 1.6rem;
+            margin-bottom: 25px;
+            text-shadow:
+                0 0 10px #ff4da6,
+                0 0 20px #00bfff,
+                0 0 30px #ff4da6;
+            letter-spacing: 1px;
+            line-height: 1.4;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .option {
+            padding: 12px 25px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 1.2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .option:hover {
+            background: rgba(0,191,255,0.3);
+            box-shadow: 0 0 15px #00bfff, 0 0 25px #ff4da6;
+        }
+
+        .option.selected {
+            background: rgba(255,77,166,0.4);
+            border-color: #ff4da6;
+            box-shadow: 0 0 20px #ff4da6, 0 0 40px #00bfff;
+        }
+
+        .next-btn {
+            margin-top: 25px;
+            padding: 12px 40px;
+            border-radius: 30px;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            background: linear-gradient(90deg, #ff4da6, #00bfff);
+            color: #fff;
+            text-transform: uppercase;
+            box-shadow: 0 0 15px rgba(255,105,180,0.6), 0 0 25px rgba(0,191,255,0.4);
+            transition: all 0.25s ease;
+        }
+
+        .next-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 25px #ff4da6, 0 0 45px #00bfff;
+        }
+
+        /* Artist Popup Styles */
+        #artist-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0);
+            backdrop-filter: blur(0px);
+            z-index: 18000;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.6s ease;
+        }
+
+        #artist-popup.show {
+            opacity: 1;
+            pointer-events: auto;
+            background: radial-gradient(circle at center, rgba(102, 126, 234, 0.3) 0%, rgba(0, 0, 0, 0.95) 100%);
+            backdrop-filter: blur(12px);
+            animation: popupGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes popupGlow {
+            0% { backdrop-filter: blur(12px) brightness(1); }
+            100% { backdrop-filter: blur(12px) brightness(1.1); }
+        }
+
+        .artist-popup-content {
+            background: linear-gradient(135deg, rgba(30, 30, 50, 0.95) 0%, rgba(20, 20, 40, 0.98) 100%);
+            border-radius: 40px;
+            border: 4px solid;
+            border-image: linear-gradient(45deg, #ff4da6, #00bfff, #ff4da6) 1;
+            box-shadow: 
+                0 0 60px rgba(255, 77, 166, 0.7),
+                0 0 100px rgba(0, 191, 255, 0.5),
+                inset 0 0 80px rgba(102, 126, 234, 0.15);
+            padding: 60px 70px;
+            text-align: center;
+            transform: scale(0.3) rotateY(180deg);
+            opacity: 0;
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            pointer-events: auto;
+        }
+
+        #artist-popup.show .artist-popup-content {
+            transform: scale(1) rotateY(0deg);
+            opacity: 1;
+        }
+
+        .artist-popup-content h2 {
+            font-family: "Comic Sans MS", sans-serif;
+            font-size: 2.5rem;
+            color: #fff;
+            margin-bottom: 40px;
+            background: linear-gradient(90deg, #ff4da6, #00bfff, #ff4da6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        #artist-confirm-btn {
+            background: linear-gradient(135deg, #ff4da6 0%, #00bfff 50%, #ff4da6 100%);
+            background-size: 200% 200%;
+            border: none;
+            padding: 15px 50px;
+            border-radius: 50px;
+            color: #fff;
+            font-size: 1.3rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 25px rgba(255, 77, 166, 0.6), 0 0 50px rgba(0, 191, 255, 0.4);
+            animation: buttonShift 4s ease infinite;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+
+        #artist-confirm-btn.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #artist-confirm-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            animation: none;
+        }
+
+        #artist-confirm-btn:not(:disabled):hover {
+            transform: scale(1.08) translateY(-3px);
+            box-shadow: 0 0 40px rgba(255, 77, 166, 0.8), 0 0 80px rgba(0, 191, 255, 0.6);
+        }
+
+        /* Multi-color glow effects for pattern lights */
+        .black-glow {
+            filter: drop-shadow(0 0 30px rgba(0, 0, 0, 1)) 
+                    drop-shadow(0 0 60px rgba(0, 0, 0, 0.8))
+                    drop-shadow(0 0 90px rgba(0, 0, 0, 0.6)) !important;
+            animation: blackPulse 0.5s ease-in-out;
+            border: 12px solid rgba(0, 0, 0, 1) !important;
+            border-radius: 25px !important;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.8), 
+                        inset 0 0 35px rgba(0, 0, 0, 0.6) !important;
+            transform: translate(-50%, -50%) scale(0.95) !important;
+        }
+
+        .violet-glow {
+            filter: drop-shadow(0 0 30px rgba(148, 0, 211, 1)) 
+                    drop-shadow(0 0 60px rgba(148, 0, 211, 0.8))
+                    drop-shadow(0 0 90px rgba(148, 0, 211, 0.6)) !important;
+            animation: violetPulse 0.5s ease-in-out;
+            border: 12px solid rgba(148, 0, 211, 1) !important;
+            border-radius: 25px !important;
+            box-shadow: 0 0 40px rgba(148, 0, 211, 0.8), 
+                        inset 0 0 35px rgba(148, 0, 211, 0.6) !important;
+            transform: translate(-50%, -50%) scale(0.95) !important;
+        }
+
+        .red-glow {
+            filter: drop-shadow(0 0 30px rgba(255, 0, 0, 1)) 
+                    drop-shadow(0 0 60px rgba(255, 0, 0, 0.8))
+                    drop-shadow(0 0 90px rgba(255, 0, 0, 0.6)) !important;
+            animation: redPulse 0.5s ease-in-out;
+            border: 12px solid rgba(255, 0, 0, 1) !important;
+            border-radius: 25px !important;
+            box-shadow: 0 0 40px rgba(255, 0, 0, 0.8), 
+                        inset 0 0 35px rgba(255, 0, 0, 0.6) !important;
+            transform: translate(-50%, -50%) scale(0.95) !important;
+        }
+
+        .blue-glow {
+            filter: drop-shadow(0 0 30px rgba(0, 100, 255, 1)) 
+                    drop-shadow(0 0 60px rgba(0, 100, 255, 0.8))
+                    drop-shadow(0 0 90px rgba(0, 100, 255, 0.6)) !important;
+            animation: bluePulse 0.5s ease-in-out;
+            border: 12px solid rgba(0, 100, 255, 1) !important;
+            border-radius: 25px !important;
+            box-shadow: 0 0 40px rgba(0, 100, 255, 0.8), 
+                        inset 0 0 35px rgba(0, 100, 255, 0.6) !important;
+            transform: translate(-50%, -50%) scale(0.95) !important;
+        }
+
+        .green-glow {
+            filter: drop-shadow(0 0 30px rgba(0, 255, 0, 1)) 
+                    drop-shadow(0 0 60px rgba(0, 255, 0, 0.8))
+                    drop-shadow(0 0 90px rgba(0, 255, 0, 0.6)) !important;
+            animation: greenPulse 0.5s ease-in-out;
+            border: 12px solid rgba(0, 255, 0, 1) !important;
+            border-radius: 25px !important;
+            box-shadow: 0 0 40px rgba(0, 255, 0, 0.8), 
+                        inset 0 0 35px rgba(0, 255, 0, 0.6) !important;
+            transform: translate(-50%, -50%) scale(0.95) !important;
+        }
+
+        .yellow-glow {
+            filter: drop-shadow(0 0 30px rgba(255, 255, 0, 1)) 
+                    drop-shadow(0 0 60px rgba(255, 255, 0, 0.8))
+                    drop-shadow(0 0 90px rgba(255, 255, 0, 0.6)) !important;
+            animation: yellowPulse 0.5s ease-in-out;
+            border: 12px solid rgba(255, 255, 0, 1) !important;
+            border-radius: 25px !important;
+            box-shadow: 0 0 40px rgba(255, 255, 0, 0.8), 
+                        inset 0 0 35px rgba(255, 255, 0, 0.6) !important;
+            transform: translate(-50%, -50%) scale(0.95) !important;
+        }
+
+        .orange-glow {
+            filter: drop-shadow(0 0 30px rgba(255, 165, 0, 1)) 
+                    drop-shadow(0 0 60px rgba(255, 165, 0, 0.8))
+                    drop-shadow(0 0 90px rgba(255, 165, 0, 0.6)) !important;
+            animation: orangePulse 0.5s ease-in-out;
+            border: 12px solid rgba(255, 165, 0, 1) !important;
+            border-radius: 25px !important;
+            box-shadow: 0 0 40px rgba(255, 165, 0, 0.8), 
+                        inset 0 0 35px rgba(255, 165, 0, 0.6) !important;
+            transform: translate(-50%, -50%) scale(0.95) !important;
+        }
+
+        @keyframes blackPulse {
+            0% { transform: translate(-50%, -50%) scale(0.95); }
+            50% { transform: translate(-50%, -50%) scale(1.15); }
+            100% { transform: translate(-50%, -50%) scale(0.95); }
+        }
+
+        @keyframes violetPulse {
+            0% { transform: translate(-50%, -50%) scale(0.95); }
+            50% { transform: translate(-50%, -50%) scale(1.15); }
+            100% { transform: translate(-50%, -50%) scale(0.95); }
+        }
+
+        @keyframes redPulse {
+            0% { transform: translate(-50%, -50%) scale(0.95); }
+            50% { transform: translate(-50%, -50%) scale(1.15); }
+            100% { transform: translate(-50%, -50%) scale(0.95); }
+        }
+
+        @keyframes bluePulse {
+            0% { transform: translate(-50%, -50%) scale(0.95); }
+            50% { transform: translate(-50%, -50%) scale(1.15); }
+            100% { transform: translate(-50%, -50%) scale(0.95); }
+        }
+
+        @keyframes greenPulse {
+            0% { transform: translate(-50%, -50%) scale(0.95); }
+            50% { transform: translate(-50%, -50%) scale(1.15); }
+            100% { transform: translate(-50%, -50%) scale(0.95); }
+        }
+
+        @keyframes yellowPulse {
+            0% { transform: translate(-50%, -50%) scale(0.95); }
+            50% { transform: translate(-50%, -50%) scale(1.15); }
+            100% { transform: translate(-50%, -50%) scale(0.95); }
+        }
+
+        @keyframes orangePulse {
+            0% { transform: translate(-50%, -50%) scale(0.95); }
+            50% { transform: translate(-50%, -50%) scale(1.15); }
+            100% { transform: translate(-50%, -50%) scale(0.95); }
+        }
+
+        /* Box Movement Animations */
+        @keyframes orderlyMove {
+            0% { transform: translate(-50%, -50%) scale(1); }
+            25% { transform: translate(-50%, -50%) scale(1.1) rotate(5deg); }
+            50% { transform: translate(-50%, -50%) scale(1.2) rotate(-5deg); }
+            75% { transform: translate(-50%, -50%) scale(1.1) rotate(3deg); }
+            100% { transform: translate(-50%, -50%) scale(1); }
+        }
+
+        @keyframes sparkleEffect {
+            0% { filter: brightness(1) drop-shadow(0 0 5px rgba(255, 255, 255, 0.8)); }
+            25% { filter: brightness(1.5) drop-shadow(0 0 15px rgba(255, 255, 255, 1)); }
+            50% { filter: brightness(2) drop-shadow(0 0 25px rgba(255, 255, 255, 0.8)); }
+            75% { filter: brightness(1.5) drop-shadow(0 0 15px rgba(255, 255, 255, 1)); }
+            100% { filter: brightness(1) drop-shadow(0 0 5px rgba(255, 255, 255, 0.8)); }
+        }
+
+        .box-moving {
+            animation: orderlyMove 0.8s ease-in-out;
+        }
+
+        .box-sparkle {
+            animation: sparkleEffect 0.6s ease-in-out;
+        }
+
+        /* Do It Again Popup */
+        #do-it-again-popup {
+            position: fixed;
+            top: 3%;
+            left: 50%;
+            transform: translateX(-50%) translateY(-30px);
+            font-family: "Comic Sans MS", sans-serif;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #fff;
+            text-align: center;
+            text-shadow: 0 0 20px #ff4da6, 0 0 40px #00bfff;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 25px 50px;
+            border-radius: 25px;
+            border: 3px solid #00bfff;
+            box-shadow: 0 0 30px #00bfff, 0 0 50px #ff4da6;
+            opacity: 0;
+            z-index: 4000;
+            transition: all 0.6s ease-out;
+            pointer-events: none;
+        }
+
+        #do-it-again-popup.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* Incomplete Pattern Popup */
+        #incomplete-pattern-popup {
+            position: fixed;
+            top: 3%;
+            left: 50%;
+            transform: translateX(-50%) translateY(-30px);
+            font-family: "Comic Sans MS", sans-serif;
+            font-size: 2.2rem;
+            font-weight: bold;
+            color: white;
+            text-align: center;
+            text-shadow: 0 0 20px #ff6b6b, 0 0 40px #ff4444;
+            background: rgba(139, 0, 0, 0.8);
+            padding: 18px 35px;
+            border-radius: 15px;
+            border: 3px solid #ff4444;
+            box-shadow: 0 0 25px #ff6b6b, 0 0 45px #ff4444;
+            opacity: 0;
+            z-index: 2600;
+            transition: all 0.5s ease;
+            pointer-events: none;
+        }
+
+        #incomplete-pattern-popup.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        /* GO Popup */
+        #go-popup {
+            position: fixed;
+            top: 3%;
+            left: 50%;
+            transform: translateX(-50%) translateY(-30px);
+            font-family: "Comic Sans MS", sans-serif;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            text-align: center;
+            text-shadow: 0 0 25px #00ff00, 0 0 50px #00cc00;
+            background: rgba(0, 100, 0, 0.8);
+            padding: 20px 45px;
+            border-radius: 15px;
+            border: 3px solid #00ff00;
+            box-shadow: 0 0 30px #00ff00, 0 0 60px #00cc00;
+            opacity: 0;
+            z-index: 2700;
+            transition: all 0.4s ease;
+            pointer-events: none;
+            animation: goPulse 0.6s ease-in-out infinite;
+        }
+
+        #go-popup.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        @keyframes goPulse {
+            0%, 100% { transform: translateX(-50%) translateY(0) scale(1); }
+            50% { transform: translateX(-50%) translateY(0) scale(1.1); }
+        }
+
+        /* Artist Description Popup */
+        #artist-description-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.9);
+            backdrop-filter: blur(10px);
+            z-index: 200000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        #artist-description-popup.show {
+            display: flex;
+        }
+
+        .artist-description-content {
+            position: relative;
+            max-width: 80%;
+            max-height: 80%;
+            cursor: default;
+            animation: popupFadeIn 0.3s ease-out;
+        }
+
+        @keyframes popupFadeIn {
+            from {
+                opacity: 0;
+                transform: scale(0.8);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .artist-description-content img {
+            width: 100%;
+            max-height: 60vh;
+            object-fit: contain;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .artist-description-close {
+            position: absolute;
+            top: -30px;
+            right: -345px;
+            width: 60px;
+            height: 60px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            z-index: 200001;
+        }
+
+        .artist-description-close:hover {
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Level 4 Intro Video -->
+    <div id="level-intro-video-level4">
+        <video id="level4-intro" autoplay muted playsinline>
+            <source src="level4video/lvl4introbg.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <!-- Level 4 After Diff Transition -->
+    <div id="afterdiff-screen-level4" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 100000; cursor: pointer; background: black;">
+        <img id="afterdiff-image-level4" src="afterdiff/lvl4afterdiff.jpg" alt="Level 4 Transition" style="position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; object-fit: cover; background: transparent; opacity: 0; transition: opacity 1.5s ease-in-out;" />
+    </div>
+
+    <!-- Level 4 container -->
+    <div id="level4-container" style="display:none;">
+
+        <!-- Video background -->
+        <video id="bg-video" autoplay muted loop>
+            <source src="level4video/lvl4bg.mp4" type="video/mp4">
+            Your browser does not support the video tag.
+        </video>
+
+        <!-- Container Background -->
+        <img id="lvl4-container-bg" src="level4images/lvl4container.png" alt="Container Background" style="position: absolute; width: 70%; height: 70%; object-fit: contain; z-index: 1; pointer-events: none; transform: translate(-50%, -50%); left: 50%; top: 35%;">
+        
+        <!-- Lights in Upper Container (Pattern Display - Non-clickable) -->
+        <img src="level4images/lvl4tilesnolight.png" alt="Pattern Light 1" style="position: absolute; width: 10%; height: auto; z-index: 2; pointer-events: none; transform: translate(-50%, -50%); left: 25%; top: 35%;">
+        <img src="level4images/lvl4tilesnolight.png" alt="Pattern Light 2" style="position: absolute; width: 10%; height: auto; z-index: 2; pointer-events: none; transform: translate(-50%, -50%); left: 37.5%; top: 35%;">
+        <img src="level4images/lvl4tilesnolight.png" alt="Pattern Light 3" style="position: absolute; width: 10%; height: auto; z-index: 2; pointer-events: none; transform: translate(-50%, -50%); left: 50%; top: 35%;">
+        <img src="level4images/lvl4tilesnolight.png" alt="Pattern Light 4" style="position: absolute; width: 10%; height: auto; z-index: 2; pointer-events: none; transform: translate(-50%, -50%); left: 62.5%; top: 35%;">
+        <img src="level4images/lvl4tilesnolight.png" alt="Pattern Light 5" style="position: absolute; width: 10%; height: auto; z-index: 2; pointer-events: none; transform: translate(-50%, -50%); left: 75%; top: 35%;">
+        
+        <!-- Second Container Background -->
+        <img id="lvl4-container-bg-2" src="level4images/lvl4container.png" alt="Container Background 2" style="position: absolute; width: 70%; height: 70%; object-fit: contain; z-index: 1; pointer-events: none; transform: translate(-50%, -50%); left: 50%; top: 65%;">
+        
+        <!-- Lights in Lower Container -->
+        <img src="level4images/lvl4tilesnolight.png" alt="Light 6" style="position: absolute; width: 10%; height: auto; z-index: 2; pointer-events: none; transform: translate(-50%, -50%); left: 25%; top: 65%;">
+        <img src="level4images/lvl4tilesnolight.png" alt="Light 7" style="position: absolute; width: 10%; height: auto; z-index: 2; pointer-events: none; transform: translate(-50%, -50%); left: 37.5%; top: 65%;">
+        <img src="level4images/lvl4tilesnolight.png" alt="Light 8" style="position: absolute; width: 10%; height: auto; z-index: 2; pointer-events: none; transform: translate(-50%, -50%); left: 50%; top: 65%;">
+        <img src="level4images/lvl4tilesnolight.png" alt="Light 9" style="position: absolute; width: 10%; height: auto; z-index: 2; pointer-events: none; transform: translate(-50%, -50%); left: 62.5%; top: 65%;">
+        <img src="level4images/lvl4tilesnolight.png" alt="Light 10" style="position: absolute; width: 10%; height: auto; z-index: 2; pointer-events: none; transform: translate(-50%, -50%); left: 75%; top: 65%;">
+
+        <!-- Countdown -->
+        <div id="countdown"></div>
+
+        <!-- Hearts Indicator -->
+        <div id="hearts-indicator">
+            <span class="heart">❤️</span>
+            <span class="heart">❤️</span>
+            <span class="heart">❤️</span>
+        </div>
+
+        <!-- Settings Icon -->
+        <div id="level4-settings-icon">⚙️</div>
+
+        <!-- Difficulty Display -->
+        <div id="difficulty-display-level4" style="display: none;">
+            <img id="difficulty-img-level4" src="" alt="Difficulty">
+        </div>
+
+        <!-- Feedback Popup -->
+        <div id="feedback-popup"></div>
+
+
+        <!-- Audio files for Easy difficulty -->
+        <audio id="patternA" src="level4audio/easy1stpattlvl4.wav"></audio>
+        <audio id="patternB" src="level4audio/easy2ndpattlvl4.wav"></audio>
+
+        <!-- Audio files for Normal difficulty -->
+        <audio id="patternNormalA" src="level4audio/normal.m4a"></audio>
+        <audio id="patternNormalB" src="level4audio/normal.m4a"></audio>
+
+        <!-- Audio files for Hard difficulty -->
+        <audio id="patternHardA" src="level4audio/hard.m4a"></audio>
+        <audio id="patternHardB" src="level4audio/hard.m4a"></audio>
+
+        <!-- Lobby BGM reused for question/next-level phase -->
+        <audio id="lobby-bgm" src="questiontoartistmusic/qtoamusic.m4a" preload="auto" loop></audio>
+        
+        <!-- Level 4 Background Music -->
+        <audio id="level4-music" preload="auto" loop></audio>
+
+    </div>
+
+    <!-- Difficulty Selection Screen -->
+    <div id="difficulty-screen">
+        <img src="images/leveldifficulties.jpg" alt="Difficulty Background" class="difficulty-bg" />
+        <div class="difficulty-buttons">
+            <img src="images/easydiff.png" alt="Easy" class="diff-btn" data-diff="easy" />
+            <img src="images/normaldiff.png" alt="Normal" class="diff-btn" data-diff="normal" />
+            <img src="images/harddiff.png" alt="Hard" class="diff-btn" data-diff="hard" />
+        </div>
+    </div>
+
+    <!-- Settings Overlay -->
+    <div id="settings-overlay"></div>
+
+    <!-- Settings Popup -->
+    <div id="settings-popup">
+        <div class="settings-content">
+            <img class="settings-bg" src="images/settings.png" alt="Settings Popup" />
+            <img id="settings-x-btn" src="tutsimage/xbutt.png" alt="Close Settings">
+            <div class="sliders">
+                <input type="range" id="soundRange" min="0" max="100" value="70">
+                <input type="range" id="musicRange" min="0" max="100" value="70">
+                <input type="range" id="brightnessRange" min="0" max="100" value="50">
+            </div>
+            <img id="settings-exit-btn" src="artistresult/exitoutputbut.png" alt="Exit">
+        </div>
+    </div>
+
+    <!-- Retry Popup -->
+    <div id="retry-popup">
+        <div class="retry-content">
+            <h2>💔 Game Over! 💔</h2>
+            <button id="retry-btn">Retry Level</button>
+        </div>
+    </div>
+
+    <!-- Level Complete Popup -->
+    <div id="level-complete-popup">
+        <div class="level-complete-content">
+            <h1 class="complete-title">
+                <span class="emoji">🎉</span>
+                <span class="gradient-text">LEVEL 4 COMPLETE!</span>
+                <span class="emoji">🎉</span>
+            </h1>
+            <p class="complete-message">You've mastered the melody! Ready for more?</p>
+            <button id="next-level-btn" class="next-level-btn">Next Level ➜</button>
+        </div>
+    </div>
+
+    <!-- Melody Mastered Popup -->
+    <div id="melody-mastered">🎵MELODY MASTERED!🎵</div>
+
+    <!-- Pre-Question Popup -->
+    <div id="pre-question-popup">Time to test your melody knowledge!</div>
+
+    <!-- Do It Again Popup -->
+    <div id="do-it-again-popup">Do it again your way. Repeat the three patterns!</div>
+
+    <!-- Incomplete Pattern Popup -->
+    <div id="incomplete-pattern-popup">Pattern incomplete! Try again!</div>
+
+    <!-- GO Popup -->
+    <div id="go-popup">GO!</div>
+
+    <!-- Artist Selection Popup -->
+    <div id="artist-popup">
+        <div class="artist-popup-content">
+            <h2>Choose Your Artist</h2>
+            <div id="artist-container">
+                <!-- Artists will be loaded dynamically based on difficulty -->
+            </div>
+            <button id="artist-confirm-btn" disabled>Confirm</button>
+        </div>
+    </div>
+
+    <!-- Artist Description Popup -->
+    <div id="artist-description-popup">
+        <div class="artist-description-content">
+            <img src="afterdiff/xcredits.png" alt="Close" class="artist-description-close">
+            <img id="artist-description-image" src="" alt="Artist Description">
+        </div>
+    </div>
+
+    <script src="scoring.js"></script>
+    <script>
+    // Artist Description Mapping
+    const artistDescriptions = {
+        "travisscott": "travisdesc",
+        "shanti": "shantidesc",
+        "liluzivert": "liluzidesc",
+        "drake": "drakedesc",
+        "asaprocky": "asapdesc",
+        "postmalone": "postdesc",
+        "doja": "dojadesc",
+        "aljames": "jamesdesc",
+        "udd": "dharmadesc",
+        "tyler": "tylerdesc",
+        "bryson": "brysondesc",
+        "loonie": "looniedesc",
+        "kiyo": "kiyodesc",
+        "brentfaiyaz": "brentdesc",
+        "neyo": "neyodesc",
+        "moiradelatorre": "moiradesc",
+        "danielcaesar": "danieldesc",
+        "jcole": "jcoledesc",
+        "giveon": "giveondesc",
+        "partynextdoor": "partydesc",
+        "niki": "nikidesc",
+        "theweeknd": "weeknddesc",
+        "her": "herdesc",
+        "denise": "juliadesc",
+        "khelani": "kehlanidesc",
+        "adie": "adiedesc",
+        "frank": "frankdesc",
+        "sunkissed": "loladesc",
+        "gloc9": "glocdesc",
+        "4ofspades": "4desc",
+        "linkin": "linkindesc",
+        "thekillers": "killersdesc",
+        "benben": "benbendesc",
+        "decavenue": "decavenuedesc",
+        "nirvana": "nirvanadesc",
+        "parokya": "edgardesc",
+        "eraserheads": "eraserdesc",
+        "kamikazee": "kamikazeedesc",
+        "cupofjoe": "cupdesc",
+        "thescript": "scriptdesc",
+        "paramore": "paramoredesc",
+        "imagine": "imaginedesc",
+        "metallica": "metaldesc",
+        "blackpink": "blackdesc",
+        "itzy": "itzydesc",
+        "mamamoo": "mamadesc",
+        "redvelvet": "reddesc",
+        "ateez": "ateezdesc",
+        "iu": "iudesc",
+        "txt": "txtdesc",
+        "enhypen": "enhypendesc",
+        "newjeans": "jeansdesc",
+        "straykids": "straydesc",
+        "cortis": "cortisdesc",
+        "bini": "binidesc",
+        "sb19": "sb19desc",
+        "alamat": "alamatdesc",
+        "bgyo": "bgyodesc",
+        "clairo": "clairodesk",
+        "theridleys": "ridleysdesc",
+        "girlinred": "girldesc",
+        "rexorange": "rexdesc",
+        "phoebe": "phoebedesc",
+        "arctic": "arcdesc",
+        "cas": "casdesc",
+        "unique": "uniquedesc",
+        "joji": "jojidesc",
+        "radiohead": "radiodesc",
+        "zild": "zilddesc",
+        "the1975": "1975desc",
+        "mac": "macdesc",
+        "hatchie": "hatchiedesc",
+        "sugar": "sugardesc"
+    };
+
+    // Function to show artist description popup
+    function showArtistDescription(artistName) {
+        const descriptionFile = artistDescriptions[artistName];
+        if (!descriptionFile) {
+            console.warn("No description found for artist:", artistName);
+            return;
+        }
+
+        const popup = document.getElementById("artist-description-popup");
+        const image = document.getElementById("artist-description-image");
+        
+        image.src = `artistdesc/${descriptionFile}.jpg`;
+        image.alt = `${artistName} Description`;
+        
+        popup.classList.add("show");
+    }
+
+    // Function to hide artist description popup
+    function hideArtistDescription() {
+        const popup = document.getElementById("artist-description-popup");
+        popup.classList.remove("show");
+    }
+
+    // Setup popup close handlers
+    document.addEventListener("DOMContentLoaded", () => {
+        const closeBtn = document.querySelector(".artist-description-close");
+        const popup = document.getElementById("artist-description-popup");
+        
+        if (closeBtn) {
+            closeBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                hideArtistDescription();
+            });
+        }
+        
+        if (popup) {
+            popup.addEventListener("click", (e) => {
+                if (e.target === popup) {
+                    hideArtistDescription();
+                }
+            });
+        }
+    });
+    </script>
+    <script>
+
+        const patternEasyA = document.getElementById("patternA");
+        const patternEasyB = document.getElementById("patternB");
+        const patternNormalA = document.getElementById("patternNormalA");
+        const patternNormalB = document.getElementById("patternNormalB");
+        const patternHardA = document.getElementById("patternHardA");
+        const patternHardB = document.getElementById("patternHardB");
+        const level4Music = document.getElementById("level4-music");
+
+        const difficultyScreen = document.getElementById("difficulty-screen");
+        const difficultyButtons = document.querySelectorAll("#difficulty-screen .diff-btn");
+        const level4Container = document.getElementById("level4-container");
+        const introVideoContainer = document.getElementById("level-intro-video-level4");
+        const level4IntroVid = document.getElementById("level4-intro");
+        
+        function showDifficultyScreen() {
+            if (!difficultyScreen) return;
+            difficultyScreen.style.display = "flex";
+            difficultyScreen.style.pointerEvents = "auto";
+            difficultyScreen.style.zIndex = "5000";
+
+            // Ensure intro overlay never blocks clicks on the difficulty screen
+            if (introVideoContainer) {
+                introVideoContainer.style.display = "none";
+                introVideoContainer.style.pointerEvents = "none";
+                introVideoContainer.style.zIndex = "-1";
+            }
+            
+            // Play lobby BGM on difficulty selection screen
+            window.lobbyBgmInstance = new Audio("lobby bgm/LOBBY BGM.m4a");
+            window.lobbyBgmInstance.loop = true;
+            const sfxVolume = parseInt(localStorage.getItem("soundVolume") || "70", 10) / 100;
+            window.lobbyBgmInstance.volume = 0.7 * sfxVolume; // Base volume 0.7, scaled by SFX slider
+            window.lobbyBgmInstance.play().catch(err => console.warn("Lobby BGM play blocked:", err));
+        }
+
+        // Hide difficulty screen until intro finishes
+        if (difficultyScreen) {
+            difficultyScreen.style.display = "none";
+            difficultyScreen.style.pointerEvents = "none";
+        }
+
+        if (level4IntroVid && introVideoContainer) {
+            level4IntroVid.play().catch(() => {
+                introVideoContainer.classList.add("hidden");
+                showAfterdiffScreen();
+            });
+            level4IntroVid.addEventListener('ended', () => {
+                introVideoContainer.classList.add("hidden");
+                showAfterdiffScreen();
+            });
+        } else {
+            if (introVideoContainer) {
+                introVideoContainer.classList.add("hidden");
+            }
+            showAfterdiffScreen();
+        }
+
+        function showAfterdiffScreen() {
+            // Show difficulty screen directly after intro (no afterdiff)
+            showDifficultyScreen();
+        }
+
+        let sequence = [];
+        let playerSequence = [];
+        let allowPlayer = false;
+        let currentDifficulty = "easy"; // default
+        
+        // Color system for pattern lights
+        const patternColors = ['blue'];
+        let currentColorIndex = 0;
+        let currentAudio = null;
+        let hearts = 3;
+        const heartElements = document.querySelectorAll('#hearts-indicator .heart');
+        let correctCount = 0; // Track correct sequences
+        let questionPhaseActive = false; // Prevent game from continuing during questions
+        const lobbyBgm = document.getElementById("lobby-bgm");
+        let newMechanicActive = false; // Track if new mechanic is active
+
+        // Timer management variables
+        let activeTimers = [];
+        let activeIntervals = [];
+        let countdownAudio = null; // Store countdown audio reference
+        let currentGameState = 'playing'; // Track game state: 'playing', 'questions', 'melody_mastered'
+
+        // NEW MECHANIC: Orderly Box Movement Pattern
+        function showOrderlyMovement() {
+            newMechanicActive = true;
+            allowPlayer = false;
+            
+            // Play music based on difficulty
+            let pattern1, pattern2;
+            if(currentDifficulty === "easy") {
+                pattern1 = patternEasyA;
+                pattern2 = patternEasyB;
+            } else if(currentDifficulty === "normal") {
+                pattern1 = patternNormalA;
+                pattern2 = patternNormalB;
+            } else if(currentDifficulty === "hard") {
+                pattern1 = patternHardA;
+                pattern2 = patternHardB;
+            }
+
+            // Stop previous audio if playing
+            if(currentAudio) {
+                currentAudio.pause();
+                currentAudio.currentTime = 0;
+            }
+
+            // Play random audio
+            currentAudio = Math.random() > 0.5 ? pattern1 : pattern2;
+            currentAudio.currentTime = 0;
+            currentAudio.loop = false;
+            currentAudio.play();
+            
+            // Determine how many tiles to light up based on difficulty
+            let tilesToLight = 3; // Default for easy
+            if (currentDifficulty === "normal") tilesToLight = 4;
+            if (currentDifficulty === "hard") tilesToLight = 5;
+            
+            // Generate random pattern
+            const pattern = [];
+            for (let i = 0; i < tilesToLight; i++) {
+                pattern.push(Math.floor(Math.random() * 5)); // 0-4 for 5 boxes
+            }
+            
+            // Light up upper boxes according to pattern (in sequence)
+            pattern.forEach((boxIndex, i) => {
+                setTimeout(() => {
+                    if (boxIndex < upperPatternLights.length) {
+                        // Get current color and cycle to next
+                        const currentColor = patternColors[currentColorIndex % patternColors.length];
+                        currentColorIndex++;
+                        
+                        upperPatternLights[boxIndex].src = "level4images/lvl4tileslight.png";
+                        // Add color-specific glow effect
+                        upperPatternLights[boxIndex].classList.add(`${currentColor}-glow`);
+                        
+                        // Turn off after 700ms
+                        setTimeout(() => {
+                            upperPatternLights[boxIndex].src = "level4images/lvl4tilesnolight.png";
+                            // Remove color-specific glow effect
+                            upperPatternLights[boxIndex].classList.remove(`${currentColor}-glow`);
+                        }, 700);
+                    }
+                }, i * 900);
+            });
+            
+            // Stop music after pattern finishes
+            setTimeout(() => {
+                if(currentAudio) {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                }
+            }, pattern.length * 900);
+            
+            // Wait 1-2 seconds after pattern finishes, then show popup
+            setTimeout(() => {
+                const doItAgainPopup = document.getElementById("do-it-again-popup");
+                doItAgainPopup.classList.add("show");
+                
+                // Hide popup after 2 seconds and light up all 5 lower tiles together
+                setTimeout(() => {
+                    doItAgainPopup.classList.remove("show");
+                    lightUpAllLowerTiles(pattern);
+                }, 2000);
+            }, pattern.length * 900 + 1500); // 1.5 seconds pause after pattern
+        }
+
+        // Light up all 5 lower tiles together, then allow player to click in order
+        function lightUpAllLowerTiles(pattern) {
+            // Light up ALL 5 lower tiles at the same time with different colors
+            lowerPlayerLights.forEach((tile, index) => {
+                const color = patternColors[index % patternColors.length];
+                tile.src = "level4images/lvl4tileslight.png";
+                tile.classList.add(`${color}-glow`);
+            });
+            
+            // Turn off all lower tiles after 1 second
+            setTimeout(() => {
+                lowerPlayerLights.forEach((tile, index) => {
+                    tile.src = "level4images/lvl4tilesnolight.png";
+                    const color = patternColors[index % patternColors.length];
+                    tile.classList.remove(`${color}-glow`);
+                });
+                
+                // Show GO popup when player can start repeating
+                const goPopup = document.getElementById("go-popup");
+                goPopup.classList.add("show");
+                
+                // Hide GO popup after 1.5 seconds
+                setTimeout(() => {
+                    goPopup.classList.remove("show");
+                }, 1500);
+                
+                // Now allow player to replicate the pattern
+                currentGameState = 'playing';
+                allowPlayer = true;
+                playerSequence = [];
+                sequence = pattern; // Store the original pattern for comparison
+            }, 1000);
+        }
+
+
+        // PLAY SEQUENCE FUNCTION
+        function playSequence(difficulty = currentDifficulty) {
+            allowPlayer = false;
+            sequence = [];
+            playerSequence = [];
+            
+            // choose audio based on difficulty
+            let pattern1, pattern2;
+            let glowCount;
+
+            if(difficulty === "easy") {
+                pattern1 = patternEasyA;
+                pattern2 = patternEasyB;
+                glowCount = 3;
+            } else if(difficulty === "normal") {
+                pattern1 = patternNormalA;
+                pattern2 = patternNormalB;
+                glowCount = 5;
+            } else if(difficulty === "hard") {
+                pattern1 = patternHardA;
+                pattern2 = patternHardB;
+                glowCount = 7;
+            }
+
+            // stop previous audio if playing
+            if(currentAudio) {
+                currentAudio.pause();
+                currentAudio.currentTime = 0;
+            }
+
+            // pick random audio
+            currentAudio = Math.random() > 0.5 ? pattern1 : pattern2;
+            currentAudio.currentTime = 0;
+            currentAudio.loop = false; // no loop
+            currentAudio.play();
+
+            // generate random pattern sequence
+            for (let i = 0; i < glowCount; i++) {
+                sequence.push(Math.floor(Math.random() * 5)); // Only 5 lights in upper container
+            }
+
+            // show pattern with timing
+            showPattern();
+
+            // after pattern sequence ends → allow player + stop music
+            setTimeout(() => {
+                currentGameState = 'playing';
+                allowPlayer = true;
+
+                // stop music after pattern finishes
+                if(currentAudio) {
+                    currentAudio.pause();
+                    currentAudio.currentTime = 0;
+                }
+
+            }, glowCount * 900 + 300);
+        }
+
+        // UPDATE HEARTS FUNCTION
+        function updateHearts() {
+            const totalHearts = heartElements.length;
+            const lostHearts = totalHearts - hearts;
+            
+            for (let i = 0; i < heartElements.length; i++) {
+                if (i < lostHearts) {
+                    heartElements[i].textContent = '🤍'; // White heart for lost lives (from left)
+                } else {
+                    heartElements[i].textContent = '❤️'; // Red heart for remaining lives
+                }
+            }
+        }
+
+        // SHOW FEEDBACK FUNCTION
+        function showFeedback(message, type = "success") {
+            const popup = document.getElementById("feedback-popup");
+            popup.className = "";
+            popup.textContent = message;
+            popup.classList.add("show", type);
+            
+            // Play popup notification sound
+            const popupSound = new Audio('recommendations/popupnotif.mp3');
+            const sfxVolume = parseInt(localStorage.getItem("soundVolume") || "70", 10) / 100;
+            popupSound.volume = 0.6 * sfxVolume; // Base volume 0.6, scaled by SFX slider
+            popupSound.play().catch(err => console.warn("Popup sound play blocked:", err));
+            
+            setTimeout(() => popup.classList.remove("show"), 2500);
+        }
+
+        // SHOW INCOMPLETE PATTERN POPUP FUNCTION
+        function showIncompletePatternPopup() {
+            const popup = document.getElementById("incomplete-pattern-popup");
+            popup.classList.add("show");
+            
+            // Play error sound
+            const errorSound = new Audio('recommendations/popupnotif.mp3');
+            const sfxVolume = parseInt(localStorage.getItem("soundVolume") || "70", 10) / 100;
+            errorSound.volume = 0.6 * sfxVolume; // Base volume 0.6, scaled by SFX slider
+            errorSound.play().catch(err => console.warn("Error sound play blocked:", err));
+            
+            // Hide popup after 2 seconds and restart pattern
+            setTimeout(() => {
+                popup.classList.remove("show");
+                // Restart the pattern after a short delay
+                setTimeout(() => {
+                    showOrderlyMovement();
+                }, 500);
+            }, 2000);
+        }
+
+        // TILE CLICK FUNCTIONALITY
+        const upperPatternLights = document.querySelectorAll('img[alt*="Pattern Light"]');
+        const lowerPlayerLights = document.querySelectorAll('img[alt*="Light 6"], img[alt*="Light 7"], img[alt*="Light 8"], img[alt*="Light 9"], img[alt*="Light 10"]');
+        
+        // Make only lower container tiles clickable
+        lowerPlayerLights.forEach((tile, index) => {
+            tile.style.pointerEvents = "auto";
+            tile.style.cursor = "pointer";
+            
+            tile.addEventListener("click", (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                
+                if (!allowPlayer) return;
+                
+                // Play tap button sound
+                const tapSound = new Audio('recommendations/tapbutton.mp3');
+                tapSound.volume = 0.6;
+                tapSound.play().catch(err => console.warn("Tap sound play blocked:", err));
+                
+                // Show light briefly with random color
+                const randomColor = patternColors[Math.floor(Math.random() * patternColors.length)];
+                tile.src = "level4images/lvl4tileslight.png";
+                tile.classList.add(`${randomColor}-glow`);
+                
+                // Add sparkle effect when tapped
+                tile.classList.add('box-sparkle');
+                setTimeout(() => {
+                    tile.classList.remove('box-sparkle');
+                }, 600);
+                
+                // Add to player sequence
+                playerSequence.push(index);
+                
+                // Turn off after 500ms (blink effect)
+                setTimeout(() => {
+                    tile.src = "level4images/lvl4tilesnolight.png";
+                    tile.classList.remove(`${randomColor}-glow`);
+                }, 500);
+                
+                // Check sequence
+                if (playerSequence.length === sequence.length) {
+                    clearTimeout(window.incompleteTimeout); // Clear the timeout
+                    
+                    // Check if player sequence matches pattern
+                    let isCorrect = true;
+                    for (let i = 0; i < sequence.length; i++) {
+                        if (playerSequence[i] !== sequence[i]) {
+                            isCorrect = false;
+                            break;
+                        }
+                    }
+                    
+                    if (isCorrect) {
+                        // Correct sequence completed
+                        correctCount++;
+                        showFeedback("✓ Correct! Next Pattern!", "success");
+                        
+                        // Check if 3 correct sequences completed
+                        if (correctCount >= 3 && !questionPhaseActive) {
+                            questionPhaseActive = true;
+                            allowPlayer = false;
+                            
+                            // Stop any playing audio
+                            if (currentAudio) {
+                                currentAudio.pause();
+                                currentAudio.currentTime = 0;
+                            }
+                            
+                            // Stop background music
+                            level4Music.pause();
+                            level4Music.currentTime = 0;
+                            
+                            // Show Melody Mastered popup
+                            const popupSound = new Audio('recommendations/popupnotif.mp3');
+                            const sfxVolume = parseInt(localStorage.getItem("soundVolume") || "70", 10) / 100;
+                            popupSound.volume = 0.7 * sfxVolume; // Base volume 0.7, scaled by SFX slider
+                            popupSound.play().catch(err => console.warn("Popup sound play blocked:", err));
+                            
+                            const melodyMasteredPopup = document.getElementById("melody-mastered");
+                            const preQuestionPopup = document.getElementById("pre-question-popup");
+                            
+                            // Show Melody Mastered popup
+                            currentGameState = 'melody_mastered';
+                            melodyMasteredPopup.style.opacity = "1";
+                            melodyMasteredPopup.style.transform = "translate(-50%, -50%) scale(1.2)";
+                            
+                            setTimeout(() => {
+                                melodyMasteredPopup.style.opacity = "0";
+                                melodyMasteredPopup.style.transform = "translate(-50%, -50%) scale(0.8)";
+                                
+                                // Show pre-question popup, then start question phase
+                                if (preQuestionPopup) {
+                                    // Play time to test sound
+                                    const timeToTestSound = new Audio('recommendations/timetotest.mp3');
+                                    const sfxVolume = parseInt(localStorage.getItem("soundVolume") || "70", 10) / 100;
+                                    timeToTestSound.volume = 0.7 * sfxVolume; // Base volume 0.7, scaled by SFX slider
+                                    timeToTestSound.play().catch(err => console.warn("Time to test sound play blocked:", err));
+                                    
+                                    preQuestionPopup.classList.add("show");
+                                    setTimeout(() => {
+                                        preQuestionPopup.classList.remove("show");
+                                        goToQuestionPhase();
+                                    }, 2000);
+                                } else {
+                                    goToQuestionPhase();
+                                }
+                            }, 1500);
+                        } else if (!questionPhaseActive) {
+                            // Always use new mechanic for all patterns
+                            setTimeout(() => {
+                                showOrderlyMovement();
+                            }, 1500);
+                        }
+                    } else {
+                        // Wrong sequence
+                        hearts--;
+                        updateHearts();
+                        
+                        if (hearts <= 0) {
+                            // Game Over
+                            allowPlayer = false;
+                            level4Music.pause();
+                            level4Music.currentTime = 0;
+                            showFeedback("💔 Game Over!", "error");
+                            setTimeout(() => {
+                                const retryPopup = document.getElementById("retry-popup");
+                                retryPopup.style.display = 'flex';
+                                // Small delay to trigger animation
+                                setTimeout(() => {
+                                    retryPopup.classList.add('show');
+                                }, 50);
+                            }, 1000);
+                        } else {
+                            showFeedback(`❌ Wrong! ${hearts} heart${hearts > 1 ? 's' : ''} left.`, "error");
+                            setTimeout(() => {
+                                // Always use new mechanic for retry
+                                showOrderlyMovement();
+                            }, 1500);
+                        }
+                    }
+                    
+                    // Reset player sequence
+                    playerSequence = [];
+                }
+            });
+        });
+        
+        // PATTERN DISPLAY FUNCTION
+        function showPattern() {
+            sequence.forEach((lightIndex, i) => {
+                setTimeout(() => {
+                    if (lightIndex < upperPatternLights.length) {
+                        // Light up the pattern light
+                        upperPatternLights[lightIndex].src = "level4images/lvl4tileslight.png";
+                        // Add violet glow effect
+                        upperPatternLights[lightIndex].classList.add('violet-glow');
+                        
+                        // Turn off after 700ms
+                        setTimeout(() => {
+                            upperPatternLights[lightIndex].src = "level4images/lvl4tilesnolight.png";
+                            // Remove violet glow effect
+                            upperPatternLights[lightIndex].classList.remove('violet-glow');
+                        }, 700);
+                    }
+                }, i * 900);
+            });
+        }
+
+                    
+                    // DIFFICULTY BUTTONS CLICK
+        difficultyButtons.forEach(btn => {
+            // Ensure buttons are clickable
+            btn.style.pointerEvents = "auto";
+            btn.style.cursor = "pointer";
+            btn.style.position = "relative";
+            btn.style.zIndex = "5010";
+            
+            btn.addEventListener("click", (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                e.stopImmediatePropagation();
+                
+                // Play tap button sound
+                const tapSound = new Audio('recommendations/tapbutton.mp3');
+                tapSound.volume = 0.6;
+                tapSound.play().catch(err => console.warn("Tap button sound play blocked:", err));
+                
+                currentDifficulty = btn.dataset.diff;
+                console.log("Difficulty chosen:", currentDifficulty);
+
+                // Save difficulty to localStorage
+                localStorage.setItem("level4Difficulty", currentDifficulty);
+                
+                // Store artist difficulty for Level 4 (convert to uppercase)
+                const difficultyUpper = currentDifficulty.toUpperCase();
+                localStorage.setItem("level4ArtistDifficulty", difficultyUpper);
+                console.log("Stored Level 4 artist difficulty:", difficultyUpper);
+
+                // Stop lobby BGM before starting game
+                if (window.lobbyBgmInstance) {
+                    window.lobbyBgmInstance.pause();
+                    window.lobbyBgmInstance.currentTime = 0;
+                }
+
+                // hide difficulty and intro
+                difficultyScreen.style.display = "none";
+                if (introVideoContainer) {
+                    introVideoContainer.classList.add("hidden");
+                }
+
+                // Show afterdiff screen after difficulty selection
+                const afterdiffScreen = document.getElementById("afterdiff-screen-level4");
+                afterdiffScreen.style.display = "block";
+                
+                // Trigger smooth fade-in of the afterdiff image
+                setTimeout(() => {
+                    const afterdiffImage = document.getElementById("afterdiff-image-level4");
+                    afterdiffImage.style.opacity = "1";
+                }, 100);
+                
+                // After 5 seconds, fade out afterdiff and start countdown
+                setTimeout(() => {
+                    // Fade out the afterdiff image
+                    const afterdiffImage = document.getElementById("afterdiff-image-level4");
+                    afterdiffImage.style.opacity = "0";
+                    
+                    // After fade-out completes (1.5s), hide screen and start countdown
+                    setTimeout(() => {
+                        afterdiffScreen.style.display = "none";
+                        
+                        // Set lower background music volume based on difficulty
+                        let musicVolume = 0.5; // Default lower volume
+                        if (currentDifficulty === "easy") {
+                            musicVolume = 0.4;
+                        } else if (currentDifficulty === "normal") {
+                            musicVolume = 0.5;
+                        } else if (currentDifficulty === "hard") {
+                            musicVolume = 0.6;
+                        }
+                        level4Music.volume = musicVolume;
+
+                        // show level 4
+                        level4Container.style.display = "block";
+                        level4Container.style.pointerEvents = "auto";
+                        level4Container.style.zIndex = "1";
+                        
+                        // Show difficulty display
+                        const difficultyDisplay = document.getElementById("difficulty-display-level4");
+                        const difficultyImg = document.getElementById("difficulty-img-level4");
+                        if (currentDifficulty === "easy") {
+                            difficultyImg.src = "images/easydiff.png";
+                        } else if (currentDifficulty === "normal") {
+                            difficultyImg.src = "images/normaldiff.png";
+                        } else if (currentDifficulty === "hard") {
+                            difficultyImg.src = "images/harddiff.png";
+                        }
+                        difficultyDisplay.style.display = "block";
+                        setTimeout(() => {
+                            difficultyDisplay.classList.add("show");
+                        }, 100);
+
+                        // Show settings icon at the same time as difficulty display
+                        const settingsIcon = document.getElementById("level4-settings-icon");
+                        settingsIcon.style.display = "block";
+                        setTimeout(() => {
+                            settingsIcon.classList.add("show");
+                        }, 100);
+
+                        // Load background music based on difficulty
+                        if (currentDifficulty === "easy") {
+                            level4Music.src = "level4audio/level4easybgmusic.m4a";
+                        } else if (currentDifficulty === "normal") {
+                            level4Music.src = "level4audio/level4normalbgmusic.m4a";
+                        } else if (currentDifficulty === "hard") {
+                            level4Music.src = "level4audio/level4hardbgmusic.m4a";
+                        }
+                        level4Music.load();
+
+                        // Play countdown audio when countdown actually starts
+                        countdownAudio = new Audio('recommendations/countdown.mp3');
+                        const sfxVolume = parseInt(localStorage.getItem("soundVolume") || "70", 10) / 100;
+                        countdownAudio.volume = 0.8 * sfxVolume; // Base volume 0.8, scaled by SFX slider
+                        countdownAudio.play().catch(err => console.warn("Countdown audio play blocked:", err));
+                        
+                        // Start countdown after transition completes with callback to start game
+                        startCountdown(() => {
+                            // Initialize hearts and reset correct count
+                            hearts = 3;
+                            correctCount = 0;
+                            questionPhaseActive = false;
+                            updateHearts();
+                            
+                            // Start game with new mechanic after countdown
+                            showOrderlyMovement();
+                        });
+                    }, 1500); // Wait for fade-out transition to complete
+                }, 5000); // 5 seconds before starting fade-out
+
+                // Game will start after countdown (which starts after afterdiff)
+                // The game initialization is handled in the afterdiff timeout above
+            });
+        });
+
+        // COUNTDOWN FUNCTION
+        function startCountdown(callback) {
+            currentGameState = 'countdown'; // Set game state to countdown
+            const countdownEl = document.getElementById("countdown");
+            const steps = ["Ready...", "3", "2", "1", "GO!"];
+            let i = 0;
+
+            // Don't play countdown audio here - let it be controlled manually
+
+            function showNext() {
+                if (i < steps.length) {
+                    countdownEl.textContent = steps[i];
+                    countdownEl.style.opacity = 1;
+                    countdownEl.style.transform = "translate(-50%, -50%) scale(1.2)";
+
+                    // When "GO!" appears, start the background music
+                    if (steps[i] === "GO!") {
+                        level4Music.currentTime = 0;
+                        level4Music.volume = 0.7;
+                        level4Music.play().catch(err => console.warn("Autoplay blocked:", err));
+                    }
+
+                    setTimeout(() => {
+                        countdownEl.style.opacity = 0;
+                        countdownEl.style.transform = "translate(-50%, -50%) scale(0.8)";
+                        i++;
+                        setTimeout(showNext, 400);
+                    }, 700);
+                } else {
+                    countdownAudio = null; // Clear audio reference when done
+                    setTimeout(() => callback(), 300);
+                }
+            }
+            showNext();
+        }
+
+        // RETRY FUNCTIONALITY
+        const retryPopup = document.getElementById("retry-popup");
+        const retryBtn = document.getElementById("retry-btn");
+
+        // Retry button click handler
+        if (retryBtn) {
+            retryBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                
+                // Play tap button sound
+                const tapSound = new Audio('recommendations/tapbutton.mp3');
+                tapSound.volume = 0.6;
+                tapSound.play().then(() => {
+                    console.log("Retry button sound played successfully");
+                    // Reload the level after sound plays
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 100);
+                }).catch(err => {
+                    console.warn("Retry button sound play blocked:", err);
+                    // Still reload even if sound fails
+                    window.location.reload();
+                });
+            });
+        }
+
+        const settingsPopup = document.getElementById("settings-popup");
+        const settingsOverlay = document.getElementById("settings-overlay");
+        const level4SettingsIcon = document.getElementById("level4-settings-icon");
+        const settingsExitBtn = document.getElementById("settings-exit-btn");
+
+        // Function to show settings
+        function showSettings() {
+            if (settingsPopup && settingsOverlay) {
+                settingsPopup.classList.add("show");
+                settingsOverlay.classList.add("show");
+                // Prevent body scroll when settings are open
+                document.body.style.overflow = 'hidden';
+                if (settingsExitBtn) {
+                    settingsExitBtn.style.pointerEvents = 'auto';
+                }
+            }
+        }
+
+        // Function to hide settings
+        function hideSettings() {
+            if (settingsPopup && settingsOverlay) {
+                settingsPopup.classList.remove("show");
+                settingsOverlay.classList.remove("show");
+                // Re-enable body scroll
+                document.body.style.overflow = '';
+                if (settingsExitBtn) {
+                    settingsExitBtn.style.pointerEvents = 'none';
+                }
+            }
+        }
+
+        // Settings icon click handler
+        if (level4SettingsIcon) {
+            level4SettingsIcon.addEventListener("click", (e) => {
+                e.stopPropagation();
+                
+                // Play tap button sound
+                const tapSound = new Audio('recommendations/tapbutton.mp3');
+                tapSound.volume = 0.6;
+                tapSound.play().catch(err => console.warn("Tap button sound play blocked:", err));
+                
+                showSettings();
+            });
+        }
+
+        // Close settings when clicking overlay
+        if (settingsOverlay) {
+            settingsOverlay.addEventListener("click", (e) => {
+                e.stopPropagation();
+                hideSettings();
+            });
+        }
+
+        // X button in settings - close settings popup
+        const settingsXBtn = document.getElementById("settings-x-btn");
+        if (settingsXBtn) {
+            settingsXBtn.addEventListener("click", (e) => {
+                // Play tap button sound
+                const tapSound = new Audio('recommendations/tapbutton.mp3');
+                tapSound.volume = 0.6;
+                tapSound.play().catch(err => console.warn("Tap button sound play blocked:", err));
+                
+                e.stopPropagation();
+                console.log("X button clicked - closing settings");
+                hideSettings();
+            });
+        }
+
+        // Prevent clicks inside the popup from closing it
+        if (settingsPopup) {
+            settingsPopup.addEventListener("click", (e) => {
+                e.stopPropagation();
+            });
+        }
+
+        // Exit button in settings - go back to index.html
+        if (settingsExitBtn) {
+            settingsExitBtn.addEventListener("click", (e) => {
+                e.stopPropagation();
+                e.preventDefault();
+                // Only act if the popup is currently visible
+                if (!settingsPopup || !settingsPopup.classList.contains('show')) {
+                    return;
+                }
+                
+                // Play tap button sound with delay for navigation
+                const tapSound = new Audio('recommendations/tapbutton.mp3');
+                tapSound.volume = 0.6;
+                tapSound.play().then(() => {
+                    console.log("Exit button sound played successfully");
+                    // Navigate after sound plays
+                    setTimeout(() => {
+                        window.location.href = "index.html";
+                    }, 100);
+                }).catch(err => {
+                    console.warn("Exit button sound play blocked:", err);
+                    // Still navigate even if sound fails
+                    window.location.href = "index.html";
+                });
+            });
+        }
+
+        // Close settings when pressing Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && settingsPopup && settingsPopup.classList.contains('show')) {
+                hideSettings();
+            }
+        });
+
+        // Settings Sliders
+        const musicSlider = document.getElementById("musicRange");
+        const soundSlider = document.getElementById("soundRange");
+        const brightnessSlider = document.getElementById("brightnessRange");
+
+        // Load saved slider values
+        const savedMusicVolume = localStorage.getItem("musicVolume") || "70";
+        const savedSoundVolume = localStorage.getItem("soundVolume") || "70";
+        const savedBrightness = localStorage.getItem("brightness") || "50";
+
+        musicSlider.value = savedMusicVolume;
+        soundSlider.value = savedSoundVolume;
+        brightnessSlider.value = savedBrightness;
+
+        function updateSliderGradient(slider, color) {
+            const value = (slider.value - slider.min) / (slider.max - slider.min) * 100;
+            slider.style.background = `linear-gradient(to right, ${color} ${value}%, #b0b0b0 ${value}%)`;
+        }
+
+        // Brightness
+        if (brightnessSlider) {
+            document.body.style.filter = `brightness(${brightnessSlider.value / 50})`;
+            brightnessSlider.addEventListener("input", () => {
+                const value = brightnessSlider.value / 50;
+                document.body.style.filter = `brightness(${value})`;
+                updateSliderGradient(brightnessSlider, "#ff4da6");
+                localStorage.setItem("brightness", brightnessSlider.value);
+            });
+        }
+
+        // Music
+        if (musicSlider) {
+            musicSlider.addEventListener("input", () => {
+                updateSliderGradient(musicSlider, "#ff4da6");
+                localStorage.setItem("musicVolume", musicSlider.value);
+                // Adjust background music volume
+                level4Music.volume = musicSlider.value / 100;
+                // Adjust pattern audio volume if playing
+                if (currentAudio) {
+                    currentAudio.volume = musicSlider.value / 100;
+                }
+            });
+        }
+
+        // Sound
+        if (soundSlider) {
+            soundSlider.addEventListener("input", () => {
+                updateSliderGradient(soundSlider, "#ff4da6");
+                localStorage.setItem("soundVolume", soundSlider.value);
+            });
+        }
+
+        // Initialize sliders
+        if (musicSlider) updateSliderGradient(musicSlider, "#ff4da6");
+        if (soundSlider) updateSliderGradient(soundSlider, "#ff4da6");
+        if (brightnessSlider) updateSliderGradient(brightnessSlider, "#ff4da6");
+        
+        // Set initial background music volume
+        level4Music.volume = musicSlider.value / 100 || 0.7;
+
+        // Lobby BGM helpers for question phase
+        function playLobbyBgmInLevel() {
+            if (!lobbyBgm) return;
+            const storedVolume = parseInt(localStorage.getItem("musicVolume") || "70", 10);
+            lobbyBgm.volume = (isNaN(storedVolume) ? 70 : storedVolume) / 100;
+            lobbyBgm.currentTime = 0;
+            lobbyBgm.play().catch(err => console.warn("Lobby BGM play blocked:", err));
+        }
+
+        function stopLobbyBgmInLevel() {
+            if (!lobbyBgm) return;
+            lobbyBgm.pause();
+            lobbyBgm.currentTime = 0;
+        }
+
+        // === QUESTION PHASE ===
+        const questionsData = [
+            {
+                text: "1. Do you like melodies that are catchy and easy to follow or ones that feel emotional?",
+                options: ["Catchy and easy to follow", "Emotional and deep", "Both", "Others"]
+            },
+            {
+                text: "2. Do you enjoy fun and playful melodies or dramatic ones?",
+                options: ["Fun and playful", "Dramatic", "Both", "Others"]
+            },
+            {
+                text: "3. When you remember a song, is it usually because of its melody or its lyrics?",
+                options: ["The melody", "The lyrics", "Both", "Others"]
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        const playerAnswers = [];
+        
+        // Function to load saved answers
+        function loadSavedAnswers() {
+            const saved = localStorage.getItem("level4Answers");
+            if (saved) {
+                const parsed = JSON.parse(saved);
+                playerAnswers.length = 0; // Clear current array
+                playerAnswers.push(...parsed); // Load saved answers
+                console.log("Level 4 answers loaded:", playerAnswers);
+                return true;
+            }
+            return false;
+        }
+        
+        // Function to view saved answers (available in console)
+        function viewSavedAnswers() {
+            const saved = localStorage.getItem("level4Answers");
+            if (saved) {
+                const answers = JSON.parse(saved);
+                console.log("=== LEVEL 4 SAVED ANSWERS ===");
+                answers.forEach((answer, index) => {
+                    console.log(`Question ${index + 1}: ${answer || "(No answer)"}`);
+                });
+                console.log("Total answers saved:", answers.length);
+                return answers;
+            } else {
+                console.log("No saved answers found for Level 4");
+                return null;
+            }
+        }
+        
+        // Make function globally accessible for debugging
+        window.viewLevel4Answers = viewSavedAnswers;
+        window.clearLevel4Answers = function() {
+            localStorage.removeItem("level4Answers");
+            console.log("Level 4 answers cleared from storage");
+        };
+
+        function showQuestion(index) {
+            if (index >= questionsData.length) {
+                console.log("Player Answers:", playerAnswers);
+                endOfQuestions();
+                return;
+            }
+
+            if (currentAudio) {
+                currentAudio.pause();
+                currentAudio.currentTime = 0;
+            }
+
+            const qData = questionsData[index];
+
+            const popup = document.createElement("div");
+            popup.className = "question-popup show";
+
+            const inner = document.createElement("div");
+            inner.className = "neon-popup";
+
+            const qText = document.createElement("h2");
+            qText.textContent = qData.text;
+            inner.appendChild(qText);
+
+            const optionsContainer = document.createElement("div");
+            optionsContainer.className = "options-container";
+
+            qData.options.forEach(optText => {
+                const opt = document.createElement("div");
+                opt.className = "option";
+                opt.textContent = optText;
+                opt.addEventListener("click", () => {
+                    inner.querySelectorAll(".option").forEach(o => o.classList.remove("selected"));
+                    opt.classList.add("selected");
+                    
+                    // Remove any existing text input
+                    const existingInput = optionsContainer.querySelector(".other-input");
+                    if (existingInput) {
+                        existingInput.remove();
+                    }
+                    
+                    if (optText === "Others") {
+                        // Set flag that player used "others" option
+                        localStorage.setItem("usedOthers", "true");
+                        
+                        // Create text input for custom answer
+                        const input = document.createElement("input");
+                        input.type = "text";
+                        input.className = "other-input";
+                        input.placeholder = "Type your answer here...";
+                        input.className = "other-input option"; // Use existing option classes
+                        
+                        input.addEventListener("input", () => {
+                            playerAnswers[index] = input.value.trim();
+                        });
+                        
+                        input.addEventListener("focus", () => {
+                            input.style.borderColor = "#00bfff";
+                            input.style.boxShadow = "0 0 15px #00bfff";
+                        });
+                        
+                        input.addEventListener("blur", () => {
+                            input.style.borderColor = "#ff4da6";
+                            input.style.boxShadow = "none";
+                        });
+                        
+                        optionsContainer.appendChild(input);
+                        input.focus();
+                        playerAnswers[index] = ""; // Initialize as empty
+                    } else {
+                        // Set flag that player used regular option
+                        localStorage.setItem("usedOthers", "false");
+                        playerAnswers[index] = optText;
+                    }
+                    
+                    // No scoring during questions - only artist-based scoring
+                });
+                optionsContainer.appendChild(opt);
+            });
+
+            inner.appendChild(optionsContainer);
+
+            const nextBtn = document.createElement("button");
+            nextBtn.className = "next-btn";
+            nextBtn.textContent = "Next";
+            nextBtn.addEventListener("click", () => {
+                // Check if "Others" is selected but input is empty
+                const selectedOption = inner.querySelector(".option.selected");
+                const otherInput = optionsContainer.querySelector(".other-input");
+                
+                if (selectedOption && selectedOption.textContent === "Others") {
+                    if (!otherInput || otherInput.value.trim() === "") {
+                        // Show error feedback
+                        otherInput.style.borderColor = "#ff4444";
+                        otherInput.style.boxShadow = "0 0 15px #ff4444";
+                        otherInput.placeholder = "Please enter your answer...";
+                        
+                        setTimeout(() => {
+                            otherInput.style.borderColor = "#ff4da6";
+                            otherInput.style.boxShadow = "none";
+                            otherInput.placeholder = "Type your answer here...";
+                        }, 2000);
+                        return; // Don't proceed
+                    }
+                }
+                
+                if (!playerAnswers[index]) {
+                    alert("Please select an option before continuing.");
+                    return;
+                }
+                popup.remove();
+                currentQuestionIndex++;
+                showQuestion(currentQuestionIndex);
+            });
+            inner.appendChild(nextBtn);
+
+            popup.appendChild(inner);
+            document.body.appendChild(popup);
+        }
+
+        function goToQuestionPhase() {
+            currentGameState = 'questions';
+            playLobbyBgmInLevel();
+            
+            // Try to load previously saved answers
+            const hasSavedAnswers = loadSavedAnswers();
+            if (hasSavedAnswers) {
+                console.log("Found saved answers, starting from first question");
+                currentQuestionIndex = 0;
+            } else {
+                console.log("No saved answers found, starting fresh");
+                currentQuestionIndex = 0;
+            }
+            
+            showQuestion(currentQuestionIndex);
+        }
+
+        // === ARTIST SELECTION ===
+        let selectedArtist = null;
+        
+        // Level 4 Artist Data by Difficulty
+        const artistData = {
+            EASY: [
+                { name: "Radiohead", folder: "carla" },
+                { name: "Lil Wayne", folder: "lilwayne" },
+                { name: "H.E.R", folder: "her" },
+                { name: "Kamikazee", folder: "kamikazee" },
+                { name: "TXT", folder: "txt" }
+            ],
+            NORMAL: [
+                { name: "Cup of Joe", folder: "cupofjoe" },
+                { name: "Denise Julia", folder: "denise" },
+                { name: "Enhypen", folder: "enhypen" },
+                { name: "Tyler, The Creator", folder: "tyler" },
+                { name: "Zild Benitez", folder: "zild" }
+            ],
+            HARD: [
+                { name: "BGYO", folder: "bgyo" },
+                { name: "The 1975", folder: "the1975" },
+                { name: "Bryson Tiller", folder: "bryson" },
+                { name: "Kehlani", folder: "khelani" },
+                { name: "The Script", folder: "thescript" }
+            ]
+        };
+        
+        // Function to load artists based on player answers
+        function loadArtistsByDifficulty(difficulty) {
+            const artistContainer = document.getElementById("artist-container");
+            artistContainer.innerHTML = ""; // Clear existing artists
+            
+            // Get player answers from localStorage
+            const savedAnswers = localStorage.getItem("level4Answers");
+            let playerAnswers = [];
+            
+            if (savedAnswers) {
+                try {
+                    playerAnswers = JSON.parse(savedAnswers);
+                    console.log("Loaded Level 4 answers:", playerAnswers);
+                } catch (e) {
+                    console.error("Error parsing saved answers:", e);
+                }
+            }
+            
+            // Get artists based on answers using the new system
+            let selectedArtists = [];
+            if (playerAnswers.length > 0) {
+                selectedArtists = getArtistsBasedOnAnswers(4, playerAnswers);
+                console.log("Artists selected based on answers:", selectedArtists);
+            }
+            
+            // Fallback to random selection if no answer-based artists found
+            if (selectedArtists.length === 0) {
+                console.log("No answer-based artists found, using fallback random selection");
+                const allArtists = [
+                    ...artistData.EASY,
+                    ...artistData.NORMAL,
+                    ...artistData.HARD
+                ];
+                const shuffledArtists = allArtists.sort(() => Math.random() - 0.5);
+                selectedArtists = shuffledArtists.slice(0, 5).map(artist => artist.folder);
+            }
+            
+            // Create artist cards for selected artists
+            selectedArtists.forEach(artistFolder => {
+                // Find artist data from the existing artistData
+                let artistInfo = null;
+                for (const diff in artistData) {
+                    const found = artistData[diff].find(a => a.folder === artistFolder);
+                    if (found) {
+                        artistInfo = found;
+                        break;
+                    }
+                }
+                
+                // If not found in existing data, create a basic entry
+                if (!artistInfo) {
+                    artistInfo = {
+                        name: artistFolder.charAt(0).toUpperCase() + artistFolder.slice(1),
+                        folder: artistFolder
+                    };
+                }
+                
+                const artistCard = document.createElement("div");
+                artistCard.className = "artist-card";
+                artistCard.dataset.artist = artistFolder;
+                
+                // Find which difficulty this artist belongs to
+                let artistDifficulty = null;
+                for (const diff in artistData) {
+                    if (artistData[diff].some(a => a.folder === artistFolder)) {
+                        artistDifficulty = diff;
+                        break;
+                    }
+                }
+                
+                // Try both .jpg and .png extensions for artist images
+                const imgPath = `level4artists/${artistDifficulty}/${artistFolder}`;
+                console.log(`Loading image: ${imgPath}.jpg`);
+                artistCard.innerHTML = `
+                    <img src="${imgPath}.jpg" onerror="this.src='${imgPath}.png'; console.error('Failed to load ${imgPath}.jpg, trying .png');" alt="${artistInfo.name}">
+                    <p>${artistInfo.name}</p>
+                `;
+                
+                artistContainer.appendChild(artistCard);
+            });
+        }
+
+        function endOfQuestions() {
+            console.log("Questions complete! Showing artist selection...");
+            
+            // Save player answers to localStorage
+            localStorage.setItem("level4Answers", JSON.stringify(playerAnswers));
+            console.log("Level 4 answers saved:", playerAnswers);
+            
+            // Process answers for scoring
+            processLevel4Answers();
+            
+            const artistPopup = document.getElementById("artist-popup");
+            const artistContainer = document.getElementById("artist-container");
+            const artistConfirmBtn = document.getElementById("artist-confirm-btn");
+            
+            // Get the stored difficulty and load corresponding artists
+            const storedDifficulty = localStorage.getItem("level4ArtistDifficulty") || "EASY";
+            console.log("Loading artists for difficulty:", storedDifficulty);
+            loadArtistsByDifficulty(storedDifficulty);
+            
+            // Show the popup box first
+            artistPopup.classList.add("show");
+            
+            // Wait then show the artists and confirm button
+            setTimeout(() => {
+                artistContainer.classList.add("show");
+                artistConfirmBtn.classList.add("show");
+                setupArtistSelection();
+            }, 500);
+        }
+
+        // Process Level 4 answers for scoring
+        function processLevel4Answers() {
+            console.log("Processing Level 4 answers for scoring...");
+            
+            playerAnswers.forEach((answer, index) => {
+                if (answer) {
+                    const answerType = determineAnswerType(answer, 4);
+                    console.log(`Level 4 Question ${index + 1}: "${answer}" -> ${answerType}`);
+                    
+                    // Add points for each answer (no artist yet)
+                    genreScoring.addPoints(4, answerType, null);
+                }
+            });
+        }
+
+        // Artist selection click handlers
+        function setupArtistSelection() {
+            const artistCards = document.querySelectorAll(".artist-card");
+            const artistConfirmBtn = document.getElementById("artist-confirm-btn");
+            
+            artistCards.forEach(card => {
+                card.style.pointerEvents = "auto";
+                card.style.cursor = "pointer";
+                
+                card.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    
+                    // Check if clicking on image or if card is already selected
+                    const isImageClick = e.target.tagName === 'IMG';
+                    const isAlreadySelected = card.classList.contains("selected");
+                    
+                    if (isImageClick && !isAlreadySelected) {
+                        // Show description popup when clicking on artist image
+                        const artistName = card.dataset.artist;
+                        showArtistDescription(artistName);
+                        return;
+                    }
+                    
+                    // Remove selected from all cards
+                    artistCards.forEach(c => c.classList.remove("selected"));
+                    
+                    // Add selected to clicked card
+                    card.classList.add("selected");
+                    selectedArtist = card.dataset.artist;
+                    
+                    // Enable confirm button
+                    if (artistConfirmBtn) {
+                        artistConfirmBtn.disabled = false;
+                    }
+                });
+            });
+            
+            // Confirm button handler
+            if (artistConfirmBtn) {
+                artistConfirmBtn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    if (!selectedArtist) return;
+                    
+                    localStorage.setItem("selectedArtistLevel4", selectedArtist);
+                    console.log("Artist confirmed:", selectedArtist);
+                    
+                    // Add scoring based on selected artist only (answers already scored)
+                    genreScoring.addPoints(4, null, selectedArtist);
+                    
+                    // Close artist popup
+                    const artistPopup = document.getElementById("artist-popup");
+                    artistPopup.classList.remove("show");
+                    
+                    // Show Level 4 Complete popup
+                    setTimeout(() => {
+                        const levelCompletePopup = document.getElementById("level-complete-popup");
+                        if (levelCompletePopup) {
+                            levelCompletePopup.classList.add("show");
+                        }
+                    }, 500);
+                });
+            }
+        }
+
+        // Next Level button - redirect to Level 5
+        document.addEventListener("click", (e) => {
+            if (e.target && e.target.id === "next-level-btn") {
+                e.stopPropagation();
+                
+                // Play tap button sound
+                const tapSound = new Audio('recommendations/tapbutton.mp3');
+                tapSound.volume = 0.6;
+                tapSound.play().catch(err => console.warn("Tap button sound play blocked:", err));
+                
+                console.log("✅ Next Level button clicked! Going to Level 5...");
+                
+                // Mark Level 4 as completed
+                localStorage.setItem("level4Completed", "true");
+                
+                // Go to Level 5
+                window.location.href = "level5.html";
+            }
+        });
+        </script>
+    </body>
+</html>

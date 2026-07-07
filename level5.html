@@ -1,0 +1,2388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level 5: Timbre</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+
+html, body {
+    height: 100vh;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: 'Comic Sans MS', sans-serif;
+    overflow: hidden;
+}
+
+/* Level 5 Settings Sliders - Move to Left */
+.sliders {
+    position: absolute;
+    top: 65%;
+    left: 65%;
+    transform: translate(-50%, -50%);
+    width: 70%;
+    display: flex;
+    flex-direction: column;
+    gap: 65px;
+    text-align: center;
+    z-index: 10;
+}
+
+/* X Button for Settings */
+#settings-x-btn {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    width: 60px;
+    height: 60px;
+    cursor: pointer;
+    transition: transform 0.3s ease, filter 0.3s ease;
+    z-index: 30;
+    pointer-events: auto;
+}
+
+#settings-x-btn:hover {
+    transform: scale(1.2);
+    filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.8));
+}
+
+/* Background Video */
+#bg-video {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 100vw;
+    height: 100vh;
+    object-fit: cover;
+    transform: translate(-50%, -50%);
+    z-index: -1;
+    pointer-events: none;
+    display: none;
+}
+
+/* TV Overlay */
+.center-tv {
+    position: absolute;
+    top: 35%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 48vw;
+    height: auto;
+    pointer-events: none;
+    z-index: 10;
+    display: none;
+}
+
+/* Music Disc Container */
+#tv-container {
+    position: absolute;
+    top: 28%;
+    left: 49.4%;
+    width: 38vw;
+    height: 21vw;
+    transform: translate(-50%, -50%);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 20;
+    display: none;
+}
+
+.music-element {
+    width: 60%;
+    height: auto;
+    pointer-events: none;
+    animation: spinVinyl 4s linear infinite;
+}
+
+@keyframes spinVinyl {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+}
+
+/* Bottom Instruments (3 Options for Timbre Selection) */
+.bottom-instruments {
+    position: absolute;
+    bottom: 15vh;
+    left: 50%;
+    transform: translateX(-50%);
+    display: none;
+    justify-content: space-between;
+    align-items: center;
+    gap: 3vw;
+    pointer-events: auto;
+    z-index: 30;
+    padding: 2.5vw 6vw;
+    border-radius: 2vw;
+    background: radial-gradient(circle at top, rgba(255,77,166,0.45), rgba(0,191,255,0.25));
+    box-shadow: 0 0 28px rgba(255,77,166,0.8), 0 0 42px rgba(0,191,255,0.6);
+    backdrop-filter: blur(8px);
+    border: 2px solid rgba(255,77,166,0.7);
+}
+
+/* Position drum on left side, piano on right side */
+.bottom-instruments img[data-instrument="drumset"] {
+    order: -1;
+    margin-right: 2vw;
+    width: 13vw;
+    height: 13vw;
+    transform: scale(0.92);
+}
+
+.bottom-instruments img[data-instrument="piano"] {
+    order: 1;
+    margin-left: 2vw;
+    width: 13vw;
+    height: 13vw;
+    transform: scale(0.92);
+}
+
+.bottom-instruments img {
+    width: 7vw;
+    height: 7vw;
+    object-fit: contain;
+    cursor: pointer;
+    transform: scale(0.6);
+    opacity: 0; /* Hidden initially; shown during gameplay */
+    transition: opacity 0.6s ease, transform 0.6s ease, filter 0.25s ease, box-shadow 0.25s ease;
+}
+
+/* Make ONLY guitar and violin bigger */
+.bottom-instruments img[data-instrument="guitar"],
+.bottom-instruments img[data-instrument="electricguitar"] {
+    width: 14vw;
+    height: 14vw;
+    transform: scale(0.95);
+}
+
+/* Move violin upward */
+.bottom-instruments img[data-instrument="electricguitar"] {
+    position: relative;
+    top: -0.5vw;
+}
+
+.instrument.visible {
+    opacity: 1;
+    transform: scale(1);
+}
+
+.instrument-click-anim {
+    animation: popSelect 0.35s ease-out;
+}
+
+@keyframes popSelect {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.15); }
+    100% { transform: scale(1); }
+}
+
+.instrument.correct {
+    filter: drop-shadow(0 0 0.8vw #00ff00) drop-shadow(0 0 1.5vw #00ff00);
+}
+
+.instrument.wrong {
+    filter: drop-shadow(0 0 0.8vw #ff0000) drop-shadow(0 0 1.5vw #ff0000);
+}
+
+/* Difficulty Buttons */
+.difficulty-buttons {
+    position: absolute;
+    top: 33.6%;
+    left: 53%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    gap: 4vh;
+    z-index: 9999;
+    pointer-events: auto;
+    align-items: center;
+}
+
+.difficulty-buttons img {
+    width: 10vw;
+    height: auto;
+    cursor: pointer;
+    transition: transform 0.25s ease, filter 0.25s ease;
+}
+
+.difficulty-buttons img:hover {
+    transform: scale(1.3);
+    filter: brightness(1.5);
+}
+
+.difficulty-buttons img:active {
+    transform: scale(1.1);
+    filter: brightness(1.8);
+}
+
+/* Current Difficulty Display */
+#current-difficulty {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    width: 9vw;
+    height: auto;
+    z-index: 1500;
+    display: none;
+}
+
+
+
+
+/* Speaker Display at Center Top */
+#speaker-display {
+    position: fixed;
+    top: 5%;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+    pointer-events: none;
+    display: none;
+}
+
+#speaker-display img {
+    width: 25vw;
+    height: auto;
+    filter: drop-shadow(0 0 40px rgba(255, 77, 166, 1)) drop-shadow(0 0 60px rgba(0, 191, 255, 1)) drop-shadow(0 0 80px rgba(255, 255, 255, 0.8));
+    animation: speakerPulse 2s ease-in-out infinite alternate;
+}
+
+@keyframes speakerPulse {
+    0% { 
+        transform: scale(1); 
+        filter: drop-shadow(0 0 40px rgba(255, 77, 166, 1)) drop-shadow(0 0 60px rgba(0, 191, 255, 1)) drop-shadow(0 0 80px rgba(255, 255, 255, 0.8));
+    }
+    100% { 
+        transform: scale(1.1); 
+        filter: drop-shadow(0 0 60px rgba(255, 77, 166, 1)) drop-shadow(0 0 80px rgba(0, 191, 255, 1)) drop-shadow(0 0 100px rgba(255, 255, 255, 1));
+    }
+}
+
+/* Hearts Indicator */
+#hearts-indicator {
+    position: fixed;
+    top: 15px;
+    right: 15px;
+    display: none;
+    gap: 10px;
+    z-index: 1200;
+    font-size: 40px;
+}
+
+#hearts-indicator .heart {
+    transition: all 0.3s ease;
+}
+
+/* Feedback Popup */
+#feedback-popup {
+    position: fixed;
+    top: 5%;
+    left: 50%;
+    transform: translateX(-50%) translateY(-30px);
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(8px);
+    border-radius: 12px;
+    padding: 15px 40px;
+    font-family: "Comic Sans MS", sans-serif;
+    font-size: 1.5rem;
+    color: white;
+    text-align: center;
+    letter-spacing: 1px;
+    border: 2px solid transparent;
+    opacity: 0;
+    z-index: 2000;
+    transition: all 0.5s ease;
+    pointer-events: none;
+}
+
+#feedback-popup.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+#feedback-popup.success {
+    border-color: #00ffff;
+    box-shadow: 0 0 20px #00ffff, 0 0 40px #00bfff;
+    text-shadow: 0 0 10px #00ffff;
+}
+
+#feedback-popup.error {
+    border-color: #ff69b4;
+    box-shadow: 0 0 20px #ff69b4, 0 0 40px #ff1493;
+    text-shadow: 0 0 10px #ff69b4;
+}
+
+/* Retry Popup */
+#retry-popup {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: rgba(0, 0, 0, 0);
+    backdrop-filter: blur(0px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 9000;
+    opacity: 0;
+    transition: opacity 0.6s ease, backdrop-filter 0.6s ease, background 0.6s ease;
+}
+
+#retry-popup.show {
+    display: flex;
+    opacity: 1;
+    background: rgba(0, 0, 0, 0.85);
+    backdrop-filter: blur(10px);
+}
+
+.retry-content {
+    background: linear-gradient(135deg, rgba(30, 30, 50, 0.95) 0%, rgba(20, 20, 40, 0.98) 100%);
+    padding: 60px 80px;
+    border-radius: 30px;
+    text-align: center;
+    border: 4px solid;
+    border-image: linear-gradient(45deg, #ff4da6, #00bfff, #ff4da6) 1;
+    box-shadow: 0 0 60px rgba(255, 77, 166, 0.6), 0 0 100px rgba(0, 191, 255, 0.4);
+    transform: scale(0.5) translateY(-50px);
+    opacity: 0;
+    transition: all 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+}
+
+#retry-popup.show .retry-content {
+    transform: scale(1) translateY(0);
+    opacity: 1;
+}
+
+#retry-btn {
+    background: linear-gradient(135deg, #ff4da6 0%, #00bfff 50%, #ff4da6 100%);
+    background-size: 200% 200%;
+    border: none;
+    padding: 18px 50px;
+    border-radius: 50px;
+    color: #fff;
+    font-size: 1.4rem;
+    font-weight: bold;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 25px rgba(255, 77, 166, 0.6), 0 0 50px rgba(0, 191, 255, 0.4);
+    animation: buttonShift 4s ease infinite;
+}
+
+@keyframes buttonShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+#retry-btn:hover {
+    transform: scale(1.08) translateY(-3px);
+    box-shadow: 0 0 40px rgba(255, 77, 166, 0.8), 0 0 80px rgba(0, 191, 255, 0.6);
+}
+
+/* Level Complete Popup */
+#level-complete-popup {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    background: radial-gradient(circle at center, rgba(102, 126, 234, 0.25) 0%, rgba(0, 0, 0, 0.97) 100%);
+    backdrop-filter: blur(10px);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 19000;
+}
+
+#level-complete-popup.show {
+    display: flex;
+}
+
+.level-complete-content {
+    background: linear-gradient(135deg, rgba(30, 30, 50, 0.95) 0%, rgba(20, 20, 40, 0.98) 100%);
+    padding: 70px 90px;
+    border-radius: 40px;
+    text-align: center;
+    box-shadow: 0 0 60px rgba(255, 77, 166, 0.6), 0 0 100px rgba(0, 191, 255, 0.4), inset 0 0 60px rgba(102, 126, 234, 0.15);
+    animation: popInSmooth 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+    border: 4px solid;
+    border-image: linear-gradient(45deg, #ff4da6, #00bfff, #ff4da6) 1;
+    pointer-events: auto;
+    position: relative;
+}
+
+@keyframes popUp {
+    0% { 
+        transform: translate(-50%, -50%) scale(0); 
+        opacity: 0; 
+    }
+    100% { 
+        transform: translate(-50%, -50%) scale(1); 
+        opacity: 1; 
+    }
+}
+
+@keyframes popInSmooth {
+    0% { transform: scale(0.5) rotateY(90deg); opacity: 0; }
+    100% { transform: scale(1) rotateY(0deg); opacity: 1; }
+}
+
+.complete-title {
+    font-family: "Comic Sans MS", sans-serif;
+    font-size: 4rem;
+    font-weight: bold;
+    margin: 0 0 25px 0;
+    position: relative;
+    z-index: 1;
+    letter-spacing: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 15px;
+}
+
+.complete-title .gradient-text {
+    background: linear-gradient(90deg, #ff4da6, #00bfff, #ff4da6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    filter: drop-shadow(0 0 20px rgba(255, 77, 166, 0.8)) drop-shadow(0 0 30px rgba(0, 191, 255, 0.6));
+    animation: titleGlow 3s ease-in-out infinite;
+}
+
+.complete-title .emoji {
+    font-size: 4rem;
+    animation: emojiRotate 2s ease-in-out infinite;
+}
+
+@keyframes emojiRotate {
+    0%, 100% { transform: rotate(0deg) scale(1); }
+    25% { transform: rotate(-15deg) scale(1.1); }
+    75% { transform: rotate(15deg) scale(1.1); }
+}
+
+@keyframes titleGlow {
+    0%, 100% { filter: drop-shadow(0 0 20px rgba(255, 77, 166, 0.8)) drop-shadow(0 0 30px rgba(0, 191, 255, 0.6)); }
+    50% { filter: drop-shadow(0 0 30px rgba(255, 77, 166, 1)) drop-shadow(0 0 45px rgba(0, 191, 255, 0.8)); }
+}
+
+.complete-message {
+    font-family: "Comic Sans MS", sans-serif;
+    font-size: 1.8rem;
+    font-weight: bold;
+    color: #fff;
+    margin: 0 0 45px 0;
+    text-shadow: 0 0 10px rgba(255, 255, 255, 0.8), 0 0 20px rgba(102, 126, 234, 0.6);
+    position: relative;
+    z-index: 1;
+    letter-spacing: 1px;
+}
+
+.next-level-btn {
+    background: linear-gradient(135deg, #ff4da6 0%, #00bfff 50%, #ff4da6 100%);
+    background-size: 200% 200%;
+    border: none;
+    padding: 18px 55px;
+    border-radius: 50px;
+    color: #fff;
+    font-size: 1.4rem;
+    font-weight: bold;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 25px rgba(255, 77, 166, 0.6), 0 0 50px rgba(0, 191, 255, 0.4);
+    animation: buttonShift 4s ease infinite;
+    pointer-events: auto;
+    z-index: 1000;
+    position: relative;
+    outline: none;
+    user-select: none;
+    letter-spacing: 2px;
+}
+
+.next-level-btn:hover {
+    transform: scale(1.08) translateY(-3px);
+    box-shadow: 0 0 40px rgba(255, 77, 166, 0.8), 0 0 80px rgba(0, 191, 255, 0.6);
+}
+
+.next-level-btn:active {
+    transform: scale(1.03) translateY(-1px);
+    box-shadow: 0 0 30px rgba(255, 77, 166, 0.7), 0 0 60px rgba(0, 191, 255, 0.5);
+}
+
+#timbre-mastered {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(1);
+    font-size: 4rem;
+    font-family: "Comic Sans MS", sans-serif;
+    font-weight: bold;
+    color: #fff;
+    text-align: center;
+    text-shadow: 
+        0 0 10px #00bfff, 
+        0 0 20px #00bfff, 
+        0 0 30px #ff4da6, 
+        0 0 40px #ff4da6;
+    z-index: 3000;
+    opacity: 0;
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    pointer-events: none;
+    white-space: nowrap;
+    letter-spacing: 2px;
+    line-height: 1.2;
+    width: 100%;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+#timbre-mastered.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.2);
+}
+
+/* Pre-Question Popup */
+#pre-question-popup {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%) scale(0.8);
+    font-size: 2.5rem;
+    font-family: "Comic Sans MS", sans-serif;
+    font-weight: bold;
+    color: #fff;
+    text-align: center;
+    text-shadow: 0 0 20px #ff4da6, 0 0 40px #00bfff;
+    background: rgba(0, 0, 0, 0.6);
+    padding: 25px 50px;
+    border-radius: 20px;
+    border: 3px solid #00bfff;
+    box-shadow: 0 0 25px #00bfff, 0 0 45px #ff4da6;
+    opacity: 0;
+    z-index: 4050;
+    transition: all 0.6s ease-out;
+    pointer-events: none;
+}
+
+#pre-question-popup.show {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+}
+
+/* Question Popup Styling */
+.question-popup {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(6px);
+    z-index: 20000;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+}
+
+.question-popup.show {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.neon-popup {
+    background: rgba(30, 30, 40, 0.85);
+    border-radius: 25px;
+    border: 2px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 0 20px rgba(255, 105, 180, 0.5), 0 0 40px rgba(0, 191, 255, 0.4);
+    padding: 45px 35px;
+    width: 500px;
+    max-width: 90vw;
+    text-align: center;
+    color: white;
+    animation: zoomIn 0.4s ease forwards;
+    pointer-events: auto;
+}
+
+@keyframes zoomIn {
+    from { transform: scale(0.8); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+}
+
+.neon-popup h2 {
+    font-family: "Poppins", "Comic Sans MS", sans-serif;
+    font-size: 1.6rem;
+    margin-bottom: 25px;
+    text-shadow: 0 0 10px #ff4da6, 0 0 20px #00bfff, 0 0 30px #ff4da6;
+    letter-spacing: 1px;
+    line-height: 1.4;
+}
+
+.options-container {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    margin-top: 20px;
+}
+
+.option {
+    padding: 12px 25px;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.1);
+    color: #fff;
+    font-size: 1.2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    border: 2px solid rgba(255,255,255,0.2);
+}
+
+.option:hover {
+    background: rgba(0,191,255,0.3);
+    box-shadow: 0 0 15px #00bfff, 0 0 25px #ff4da6;
+}
+
+.option.selected {
+    background: rgba(255,77,166,0.4);
+    border-color: #ff4da6;
+    box-shadow: 0 0 20px #ff4da6, 0 0 40px #00bfff;
+}
+
+.next-btn {
+    margin-top: 25px;
+    padding: 12px 40px;
+    border-radius: 30px;
+    border: none;
+    font-size: 1.1rem;
+    font-weight: bold;
+    cursor: pointer;
+    background: linear-gradient(90deg, #ff4da6, #00bfff);
+    color: #fff;
+    text-transform: uppercase;
+    box-shadow: 0 0 15px rgba(255,105,180,0.6), 0 0 25px rgba(0,191,255,0.4);
+    transition: all 0.25s ease;
+}
+
+.next-btn:hover {
+    transform: scale(1.1);
+    box-shadow: 0 0 25px #ff4da6, 0 0 45px #00bfff;
+}
+
+/* Artist Popup Styles */
+#artist-popup {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(0, 0, 0, 0);
+    backdrop-filter: blur(0px);
+    z-index: 18000;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.6s ease;
+}
+
+#artist-popup.show {
+    opacity: 1;
+    pointer-events: auto;
+    background: radial-gradient(circle at center, rgba(102, 126, 234, 0.3) 0%, rgba(0, 0, 0, 0.95) 100%);
+    backdrop-filter: blur(12px);
+    animation: popupGlow 2s ease-in-out infinite alternate;
+}
+
+@keyframes popupGlow {
+    0% { backdrop-filter: blur(12px) brightness(1); }
+    100% { backdrop-filter: blur(12px) brightness(1.1); }
+}
+
+.artist-popup-content {
+    background: linear-gradient(135deg, rgba(30, 30, 50, 0.95) 0%, rgba(20, 20, 40, 0.98) 100%);
+    border-radius: 40px;
+    border: 4px solid;
+    border-image: linear-gradient(45deg, #ff4da6, #00bfff, #ff4da6) 1;
+    box-shadow: 0 0 60px rgba(255, 77, 166, 0.7), 0 0 100px rgba(0, 191, 255, 0.5), inset 0 0 80px rgba(102, 126, 234, 0.15);
+    padding: 60px 70px;
+    text-align: center;
+    transform: scale(0.3) rotateY(180deg);
+    opacity: 0;
+    transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+    pointer-events: auto;
+}
+
+#artist-popup.show .artist-popup-content {
+    transform: scale(1) rotateY(0deg);
+    opacity: 1;
+}
+
+.artist-popup-content h2 {
+    font-family: "Comic Sans MS", sans-serif;
+    font-size: 2.5rem;
+    color: #fff;
+    margin-bottom: 40px;
+    background: linear-gradient(90deg, #ff4da6, #00bfff, #ff4da6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+#artist-confirm-btn {
+    background: linear-gradient(135deg, #ff4da6 0%, #00bfff 50%, #ff4da6 100%);
+    background-size: 200% 200%;
+    border: none;
+    padding: 15px 50px;
+    border-radius: 50px;
+    color: #fff;
+    font-size: 1.3rem;
+    font-weight: bold;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all 0.3s ease;
+    box-shadow: 0 0 25px rgba(255, 77, 166, 0.6), 0 0 50px rgba(0, 191, 255, 0.4);
+    animation: buttonShift 4s ease infinite;
+    opacity: 0;
+    transform: translateY(20px);
+}
+
+#artist-confirm-btn.show {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+#artist-confirm-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    animation: none;
+}
+
+        #artist-confirm-btn:not(:disabled):hover {
+    transform: scale(1.08) translateY(-3px);
+    box-shadow: 0 0 40px rgba(255, 77, 166, 0.8), 0 0 80px rgba(0, 191, 255, 0.6);
+}
+
+/* Difficulty Display */
+#difficulty-display-level5 {
+    position: fixed;
+    top: 15px;
+    left: 15px;
+    z-index: 600;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+#difficulty-display-level5.show {
+    opacity: 1;
+}
+
+#difficulty-display-level5 img {
+    width: 120px;
+    height: auto;
+    filter: drop-shadow(0 0 10px rgba(255, 77, 166, 0.5));
+}
+
+/* Countdown */
+#countdown {
+    position: fixed;
+    top: 40%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: "Comic Sans MS", sans-serif;
+    font-size: 4rem;
+    color: #fff;
+    text-shadow: 0 0 20px #00bfff, 0 0 40px #ff4da6;
+    z-index: 3000;
+    opacity: 0;
+    transition: all 0.3s ease;
+}
+
+/* Difficulty Selection Screen */
+#difficulty-screen-level5 {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: 2000;
+    display: none;
+}
+
+#difficulty-screen-level5.show {
+    display: block;
+}
+
+.difficulty-bg {
+    width: 100vw;
+    height: 100vh;
+    object-fit: cover;
+    position: absolute;
+    top: 0;
+    left: 0;
+}
+
+#difficulty-screen-level5 .difficulty-buttons {
+    position: absolute;
+    top: 54%;
+    left: 53%;
+    transform: translate(-50%, -50%);
+    display: flex;
+    flex-direction: column;
+    gap: 30px;
+    align-items: center;
+    z-index: 2002;
+}
+
+#difficulty-screen-level5 .diff-btn {
+    width: auto;              /* keep aspect ratio */
+    height: 60px;             /* emoji-like height, same as level 4 */
+    object-fit: contain;      /* avoid distortion */
+    cursor: pointer;
+    transition: transform 0.2s ease, filter 0.2s ease;
+    pointer-events: auto;
+    margin: -10px;            /* Compensate for padding to maintain layout */
+}
+
+#difficulty-screen-level5 .diff-btn:hover {
+    transform: scale(1.3);    /* same hover zoom as level 4 */
+    filter: brightness(1.5);
+    box-shadow: 0 0 10px rgba(255,255,255,0.6);
+}
+
+#difficulty-screen-level5 .diff-btn:active {
+    transform: scale(1.15);
+}
+
+    /* Artist Description Popup */
+    #artist-description-popup {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        background: rgba(0, 0, 0, 0.9);
+        backdrop-filter: blur(10px);
+        z-index: 200000;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+    }
+
+    #artist-description-popup.show {
+        display: flex;
+    }
+
+    .artist-description-content {
+        position: relative;
+        max-width: 80%;
+        max-height: 80%;
+        cursor: default;
+        animation: popupFadeIn 0.3s ease-out;
+    }
+
+    @keyframes popupFadeIn {
+        from {
+            opacity: 0;
+            transform: scale(0.8);
+        }
+        to {
+            opacity: 1;
+            transform: scale(1);
+        }
+    }
+
+    .artist-description-content img {
+        width: 100%;
+        max-height: 60vh;
+        object-fit: contain;
+        border-radius: 10px;
+        margin-bottom: 20px;
+    }
+
+    .artist-description-close {
+        position: absolute;
+        top: -30px;
+        right: -345px;
+        width: 60px;
+        height: 60px;
+        cursor: pointer;
+        transition: transform 0.2s ease;
+        z-index: 200001;
+    }
+
+    .artist-description-close:hover {
+        transform: scale(1.1);
+    }
+</style>
+
+
+<!-- Intro Video -->
+<video id="intro-video" autoplay muted playsinline style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; object-fit: cover; z-index: 3000;">
+    <source src="level5video/level5intro.mp4" type="video/mp4">
+</video>
+
+<!-- Level 5 After Diff Transition -->
+<div id="afterdiff-screen-level5" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 100000; cursor: pointer; background: black;">
+    <img id="afterdiff-image-level5" src="afterdiff/lvl5afterdiff.jpg" alt="Level 5 Transition" style="position: absolute; top: 0; left: 0; width: 100vw; height: 100vh; object-fit: cover; background: transparent; opacity: 0; transition: opacity 1.5s ease-in-out;" />
+</div>
+
+<!-- Difficulty Selection Screen -->
+<div id="difficulty-screen-level5" style="display: none;">
+    <img src="images/leveldifficulties.jpg" alt="Difficulty Background" class="difficulty-bg" />
+    <div class="difficulty-buttons">
+        <img src="images/easydiff.png" alt="Easy" class="diff-btn" data-diff="easy" />
+        <img src="images/normaldiff.png" alt="Normal" class="diff-btn" data-diff="normal" />
+        <img src="images/harddiff.png" alt="Hard" class="diff-btn" data-diff="hard" />
+    </div>
+</div>
+
+<!-- Background Video -->
+<video id="bg-video" autoplay muted loop playsinline>
+    <source src="level5video/level5bg.mp4" type="video/mp4">
+    Your browser does not support the video tag.
+</video>
+
+
+<!-- Current Difficulty Display -->
+<div id="difficulty-display-level5" style="display: none;">
+    <img id="difficulty-img-level5" src="" alt="Current Difficulty">
+</div>
+
+<!-- Countdown -->
+<div id="countdown"></div>
+
+<!-- Settings Icon -->
+<div id="level5-settings-icon">⚙️</div>
+
+<!-- Settings Overlay -->
+<div id="settings-overlay"></div>
+
+<!-- Settings Popup -->
+<div id="settings-popup">
+    <div class="settings-content">
+        <img class="settings-bg" src="images/settings.png" alt="Settings Popup" />
+        <img id="settings-x-btn" src="tutsimage/xbutt.png" alt="Close Settings">
+        <div class="sliders">
+            <input type="range" id="soundRange" min="0" max="100" value="70">
+            <input type="range" id="musicRange" min="0" max="100" value="70">
+            <input type="range" id="brightnessRange" min="0" max="100" value="50">
+        </div>
+        <img id="settings-exit-btn" src="artistresult/exitoutputbut.png" alt="Exit">
+    </div>
+</div>
+
+<!-- Speaker Image at Center Top -->
+<div id="speaker-display">
+    <img src="level5images/speaker.png" alt="Speaker">
+</div>
+
+<!-- Hearts Indicator -->
+<div id="hearts-indicator">
+    <span class="heart">❤️</span>
+    <span class="heart">❤️</span>
+    <span class="heart">❤️</span>
+</div>
+
+<!-- Bottom Instruments (3 Options for Timbre Selection) -->
+<div class="bottom-instruments">
+    <img src="level5images/lvl5drumset.png" class="instrument" data-instrument="drumset" alt="Drumset">
+    <img src="level5images/lvl5violin.png" class="instrument" data-instrument="electricguitar" alt="Electric Guitar">
+    <img src="level5images/lvl5guitar.png" class="instrument" data-instrument="guitar" alt="Guitar">
+    <img src="level5images/lvl5piano.png" class="instrument" data-instrument="piano" alt="Piano">
+</div>
+
+<!-- Audio Files -->
+<!-- Instrument Sounds -->
+<audio id="drumset-sound" src="level5audio/easydrums.m4a"></audio>
+<audio id="violin-sound" src="level5audio/easybass.m4a"></audio>
+<audio id="guitar-sound" src="level5audio/easyguitar.m4a"></audio>
+<audio id="piano-sound" src="level5audio/easypiano.m4a"></audio>
+
+<!-- Difficulty-specific Background Music -->
+<audio id="easy-bg" src="level5audio/easy .m4a" loop></audio>
+<audio id="normal-bg" src="level5audio/normal .m4a" loop></audio>
+<audio id="hard-bg" src="level5audio/hard.wav" loop></audio>
+
+<!-- Lobby BGM reused for question/next-level phase -->
+<audio id="lobby-bgm" src="questiontoartistmusic/qtoamusic.m4a" preload="auto" loop></audio>
+
+<!-- Feedback Popup -->
+<div id="feedback-popup"></div>
+
+<!-- Retry Popup -->
+<div id="retry-popup">
+    <div class="retry-content">
+        <h2>💔 Game Over! 💔</h2>
+        <button id="retry-btn">Retry Level</button>
+    </div>
+</div>
+
+<!-- Level Complete Popup -->
+<div id="level-complete-popup">
+    <div class="level-complete-content">
+        <h1 class="complete-title">
+            <span class="emoji">🎉</span>
+            <span class="gradient-text">LEVEL 5 COMPLETE!</span>
+            <span class="emoji">🎉</span>
+        </h1>
+        <p class="complete-message">You've mastered timbre! Ready for more?</p>
+        <button id="next-level-btn" class="next-level-btn">Game Complete 🎮</button>
+    </div>
+</div>
+
+<!-- Timbre Mastered Popup -->
+<div id="timbre-mastered">🎵 TIMBRE MASTERED! 🎵</div>
+
+<!-- Pre-Question Popup -->
+<div id="pre-question-popup">Time to test your timbre knowledge!</div>
+
+<!-- Question Popup -->
+<div id="question-popup" class="question-popup">
+    <div class="neon-popup">
+        <h2 id="question-text"></h2>
+        <div class="options-container" id="options-container"></div>
+        <button class="next-btn" id="next-btn">Next</button>
+    </div>
+</div>
+
+<!-- Artist Selection Popup -->
+<div id="artist-popup">
+    <div class="artist-popup-content">
+        <h2>Choose Your Artist</h2>
+        <div id="artist-container">
+            <!-- Artists will be loaded dynamically based on difficulty -->
+        </div>
+        <button id="artist-confirm-btn" disabled>Confirm</button>
+    </div>
+</div>
+
+<!-- Artist Description Popup -->
+<div id="artist-description-popup">
+    <div class="artist-description-content">
+        <img src="afterdiff/xcredits.png" alt="Close" class="artist-description-close">
+        <img id="artist-description-image" src="" alt="Artist Description">
+    </div>
+</div>
+
+<script src="scoring.js"></script>
+<script>
+// Artist Description Mapping
+const artistDescriptions = {
+    "travisscott": "travisdesc",
+    "shanti": "shantidesc",
+    "liluzivert": "liluzidesc",
+    "drake": "drakedesc",
+    "asaprocky": "asapdesc",
+    "postmalone": "postdesc",
+    "doja": "dojadesc",
+    "aljames": "jamesdesc",
+    "udd": "dharmadesc",
+    "tyler": "tylerdesc",
+    "bryson": "brysondesc",
+    "loonie": "looniedesc",
+    "kiyo": "kiyodesc",
+    "brentfaiyaz": "brentdesc",
+    "neyo": "neyodesc",
+    "moiradelatorre": "moiradesc",
+    "danielcaesar": "danieldesc",
+    "jcole": "jcoledesc",
+    "giveon": "giveondesc",
+    "partynextdoor": "partydesc",
+    "niki": "nikidesc",
+    "theweeknd": "weeknddesc",
+    "her": "herdesc",
+    "denise": "juliadesc",
+    "khelani": "kehlanidesc",
+    "adie": "adiedesc",
+    "frank": "frankdesc",
+    "sunkissed": "loladesc",
+    "gloc9": "glocdesc",
+    "4ofspades": "4desc",
+    "linkin": "linkindesc",
+    "thekillers": "killersdesc",
+    "benben": "benbendesc",
+    "decavenue": "decavenuedesc",
+    "nirvana": "nirvanadesc",
+    "parokya": "edgardesc",
+    "eraserheads": "eraserdesc",
+    "kamikazee": "kamikazeedesc",
+    "cupofjoe": "cupdesc",
+    "thescript": "scriptdesc",
+    "paramore": "paramoredesc",
+    "imagine": "imaginedesc",
+    "metallica": "metaldesc",
+    "muse": "cortisdesc",
+    "blackpink": "blackdesc",
+    "itzy": "itzydesc",
+    "mamamoo": "mamadesc",
+    "redvelvet": "reddesc",
+    "ateez": "ateezdesc",
+    "iu": "iudesc",
+    "txt": "txtdesc",
+    "enhypen": "enhypendesc",
+    "newjeans": "jeansdesc",
+    "straykids": "straydesc",
+    "cortis": "cortisdesc",
+    "bini": "binidesc",
+    "sb19": "sb19desc",
+    "alamat": "alamatdesc",
+    "bgyo": "bgyodesc",
+    "clairo": "clairodesk",
+    "theridleys": "ridleysdesc",
+    "girlinred": "girldesc",
+    "rexorange": "rexdesc",
+    "phoebe": "phoebedesc",
+    "arctic": "arcdesc",
+    "cas": "casdesc",
+    "unique": "uniquedesc",
+    "joji": "jojidesc",
+    "radiohead": "radiodesc",
+    "zild": "zilddesc",
+    "the1975": "1975desc",
+    "mac": "macdesc",
+    "hatchie": "hatchiedesc",
+    "sugar": "sugardesc"
+};
+
+// Function to show artist description popup
+function showArtistDescription(artistName) {
+    const descriptionFile = artistDescriptions[artistName];
+    if (!descriptionFile) {
+        console.warn("No description found for artist:", artistName);
+        return;
+    }
+
+    const popup = document.getElementById("artist-description-popup");
+    const image = document.getElementById("artist-description-image");
+    
+    image.src = `artistdesc/${descriptionFile}.jpg`;
+    image.alt = `${artistName} Description`;
+    
+    popup.classList.add("show");
+}
+
+// Function to hide artist description popup
+function hideArtistDescription() {
+    const popup = document.getElementById("artist-description-popup");
+    popup.classList.remove("show");
+}
+
+// Setup popup close handlers
+document.addEventListener("DOMContentLoaded", () => {
+    const closeBtn = document.querySelector(".artist-description-close");
+    const popup = document.getElementById("artist-description-popup");
+    
+    if (closeBtn) {
+        closeBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            hideArtistDescription();
+        });
+    }
+    
+    if (popup) {
+        popup.addEventListener("click", (e) => {
+            if (e.target === popup) {
+                hideArtistDescription();
+            }
+        });
+    }
+});
+    </script>
+    <script>
+
+// SELECT ELEMENTS
+const difficultyScreen = document.getElementById('difficulty-screen-level5');
+const difficultyButtons = document.querySelectorAll('#difficulty-screen-level5 .diff-btn');
+const difficultyDisplay = document.getElementById('difficulty-display-level5');
+const difficultyImg = document.getElementById('difficulty-img-level5');
+const countdownEl = document.getElementById('countdown');
+const instruments = document.querySelectorAll('.instrument');
+const feedbackPopup = document.getElementById('feedback-popup');
+const retryPopup = document.getElementById('retry-popup');
+const levelCompletePopup = document.getElementById('level-complete-popup');
+const timbreMasteredPopup = document.getElementById('timbre-mastered');
+const preQuestionPopup = document.getElementById('pre-question-popup');
+const questionPopup = document.getElementById('question-popup');
+const artistPopup = document.getElementById('artist-popup');
+const heartsIndicator = document.getElementById('hearts-indicator');
+const heartElements = document.querySelectorAll('#hearts-indicator .heart');
+const settingsIcon = document.getElementById('level5-settings-icon');
+const settingsOverlay = document.getElementById('settings-overlay');
+const settingsPopup = document.getElementById('settings-popup');
+
+// AUDIO ELEMENTS
+const drumsetAudio = document.getElementById('drumset-sound');
+const violinAudio = document.getElementById('violin-sound');
+const guitarAudio = document.getElementById('guitar-sound');
+const pianoAudio = document.getElementById('piano-sound');
+const easyBg = document.getElementById('easy-bg');
+const normalBg = document.getElementById('normal-bg');
+const hardBg = document.getElementById('hard-bg');
+const lobbyBgm = document.getElementById('lobby-bgm');
+
+// GAME VARIABLES
+let currentDifficulty = localStorage.getItem('level5Difficulty') || 'easy';
+let hearts = 3;
+let correctCount = 0;
+let currentRound = 0;
+let totalRounds = 3; // Default for easy
+let currentInstrument = null;
+let questionPhaseActive = false;
+let selectedArtist = null;
+
+// Level 5 Artist Data by Difficulty
+const artistData = {
+    EASY: [
+        { name: "Adie", folder: "adie" },
+        { name: "Loonie", folder: "loonie" },
+        { name: "Mac DeMarco", folder: "mac" },
+        { name: "NewJeans", folder: "newjeans" },
+        { name: "Paramore", folder: "paramore" }
+    ],
+    NORMAL: [
+        { name: "Frank Ocean", folder: "frank" },
+        { name: "Gloc9", folder: "gloc9" },
+        { name: "Hatchie", folder: "hatchie" },
+        { name: "Imagine Dragons", folder: "imagine" },
+        { name: "StrayKids", folder: "straykids" }
+    ],
+    HARD: [
+        { name: "Kiyo", folder: "kiyo" },
+        { name: "Metallica", folder: "metallica" },
+        { name: "Cortis", folder: "muse" },
+        { name: "Sugarfree", folder: "sugar" },
+        { name: "Sunkissed Lola", folder: "sunkissed" }
+    ]
+};
+
+// Function to load artists based on difficulty
+function loadArtistsByDifficulty(difficulty) {
+    const artistContainer = document.getElementById("artist-container");
+    artistContainer.innerHTML = "";
+    
+    const savedAnswers = localStorage.getItem("level5Answers");
+    let playerAnswers = [];
+    
+    if (savedAnswers) {
+        try {
+            playerAnswers = JSON.parse(savedAnswers);
+        } catch (e) {
+            console.error("Error parsing saved answers:", e);
+        }
+    }
+    
+    let selectedArtists = [];
+    if (playerAnswers.length > 0) {
+        selectedArtists = getArtistsBasedOnAnswers(5, playerAnswers);
+    }
+    
+    if (selectedArtists.length === 0) {
+        const allArtists = [...artistData.EASY, ...artistData.NORMAL, ...artistData.HARD];
+        const shuffledArtists = allArtists.sort(() => Math.random() - 0.5);
+        selectedArtists = shuffledArtists.slice(0, 5).map(artist => artist.folder);
+    }
+    
+    selectedArtists.forEach(artistFolder => {
+        let artistInfo = null;
+        for (const diff in artistData) {
+            const found = artistData[diff].find(a => a.folder === artistFolder);
+            if (found) {
+                artistInfo = found;
+                break;
+            }
+        }
+        
+        if (!artistInfo) {
+            artistInfo = { name: artistFolder.charAt(0).toUpperCase() + artistFolder.slice(1), folder: artistFolder };
+        }
+        
+        const artistCard = document.createElement("div");
+        artistCard.className = "artist-card";
+        artistCard.dataset.artist = artistFolder;
+        
+        let artistDifficulty = null;
+        for (const diff in artistData) {
+            if (artistData[diff].some(a => a.folder === artistFolder)) {
+                artistDifficulty = diff;
+                break;
+            }
+        }
+        
+        artistCard.innerHTML = `<img src="level5artists/${artistDifficulty}/${artistFolder}.jpg" onerror="this.src='level5artists/${artistDifficulty}/${artistFolder}.png'; console.error('Failed to load level5artists/${artistDifficulty}/${artistFolder}.jpg, trying .png');" alt="${artistInfo.name}"><p>${artistInfo.name}</p>`;
+        artistContainer.appendChild(artistCard);
+    });
+}
+
+// DIFFICULTY SETTINGS
+const difficultySettings = {
+    easy: { rounds: 3, audio: [drumsetAudio, violinAudio, guitarAudio, pianoAudio] },
+    normal: { rounds: 5, audio: [drumsetAudio, violinAudio, guitarAudio, pianoAudio] },
+    hard: { rounds: 7, audio: [drumsetAudio, violinAudio, guitarAudio, pianoAudio] }
+};
+
+// UPDATE HEARTS DISPLAY
+function updateHearts() {
+    const totalHearts = heartElements.length;
+    const lostHearts = totalHearts - hearts;
+    
+    for (let i = 0; i < heartElements.length; i++) {
+        if (i < lostHearts) {
+            heartElements[i].textContent = '🤍'; // White heart for lost lives (from left)
+        } else {
+            heartElements[i].textContent = '❤️'; // Red heart for remaining lives (from right)
+        }
+    }
+}
+
+// SHOW FEEDBACK
+function showFeedback(message, type = 'success') {
+    feedbackPopup.className = '';
+    feedbackPopup.textContent = message;
+    feedbackPopup.classList.add('show', type);
+    
+    // Play popup notification sound
+    const popupSound = new Audio('recommendations/popupnotif.mp3');
+    const sfxVolume = parseInt(localStorage.getItem("soundVolume") || "70", 10) / 100;
+    popupSound.volume = 0.6 * sfxVolume; // Base volume 0.6, scaled by SFX slider
+    popupSound.play().catch(err => console.warn("Popup sound play blocked:", err));
+    
+    setTimeout(() => feedbackPopup.classList.remove('show'), 2500);
+}
+
+// PLAY SOUND
+function playSound(audio) {
+    audio.currentTime = 0;
+    audio.play().catch(() => console.log('Audio play failed'));
+}
+
+function stopInstrumentSounds() {
+    [drumsetAudio, violinAudio, guitarAudio, pianoAudio].forEach(a => {
+        if (!a) return;
+        a.pause();
+        a.currentTime = 0;
+    });
+}
+
+// HIDE INSTRUMENTS
+function hideInstruments() {
+    instruments.forEach(inst => inst.classList.remove('visible'));
+}
+
+// SHOW INSTRUMENTS
+function showInstruments() {
+    instruments.forEach((inst, index) => {
+        setTimeout(() => {
+            inst.classList.add('visible');
+        }, index * 200);
+    });
+}
+
+// START ROUND
+function startRound() {
+    if (currentRound >= totalRounds) {
+        endGame();
+        return;
+    }
+
+    hideInstruments();
+    // Stop any previously playing instrument so only the next one is heard
+    stopInstrumentSounds();
+    const audioMap = { drumset: drumsetAudio, violin: violinAudio, guitar: guitarAudio, piano: pianoAudio };
+
+    // Only choose a target instrument that has an audio mapping
+    const selectableInstruments = Array.from(instruments).filter(inst => audioMap[inst.dataset.instrument]);
+    currentInstrument = selectableInstruments[Math.floor(Math.random() * selectableInstruments.length)];
+
+    const instrumentName = currentInstrument.dataset.instrument;
+    const audio = audioMap[instrumentName];
+
+    // Right after the countdown ends: play the sound and slowly show all instruments
+    playSound(audio);
+    showInstruments();
+}
+
+// COUNTDOWN FUNCTION
+function startCountdown(callback) {
+    const countdownEl = document.getElementById('countdown');
+    const steps = ["Ready...", "3", "2", "1", "GO!"];
+    let i = 0;
+
+    // Don't play countdown audio here - let it be controlled manually
+
+    function showNext() {
+        if (i < steps.length) {
+            countdownEl.textContent = steps[i];
+            countdownEl.style.opacity = 1;
+            countdownEl.style.transform = "translate(-50%, -50%) scale(1.2)";
+
+            setTimeout(() => {
+                countdownEl.style.opacity = 0;
+                countdownEl.style.transform = "translate(-50%, -50%) scale(0.8)";
+                i++;
+                setTimeout(showNext, 400);
+            }, 700);
+        } else {
+            setTimeout(() => callback(), 300);
+        }
+    }
+    showNext();
+}
+
+// PLAY BACKGROUND MUSIC
+function playBackgroundMusic() {
+    // Stop all background music first
+    stopBackgroundMusic();
+    
+    // Play the appropriate background music based on difficulty
+    let bgMusic;
+    if (currentDifficulty === 'easy') bgMusic = easyBg;
+    else if (currentDifficulty === 'normal') bgMusic = normalBg;
+    else if (currentDifficulty === 'hard') bgMusic = hardBg;
+    
+    if (bgMusic) {
+        bgMusic.play().catch(() => console.log('Background music play failed'));
+    }
+}
+
+// STOP BACKGROUND MUSIC
+function stopBackgroundMusic() {
+    [easyBg, normalBg, hardBg].forEach(audio => {
+        if (audio) {
+            audio.pause();
+            audio.currentTime = 0;
+        }
+    });
+}
+
+function stopAllLevel5SoundsExceptLobby() {
+    [drumsetAudio, violinAudio, guitarAudio, pianoAudio, easyBg, normalBg, hardBg].forEach(audio => {
+        if (!audio) return;
+        audio.pause();
+        audio.currentTime = 0;
+    });
+}
+
+function playLobbyBgmInLevel() {
+    if (!lobbyBgm) return;
+    const storedVolume = parseInt(localStorage.getItem("musicVolume") || "70", 10);
+    lobbyBgm.volume = (isNaN(storedVolume) ? 70 : storedVolume) / 100;
+    lobbyBgm.currentTime = 0;
+    lobbyBgm.play().catch(err => console.warn("Lobby BGM play blocked:", err));
+}
+
+function stopLobbyBgmInLevel() {
+    if (!lobbyBgm) return;
+    lobbyBgm.pause();
+    lobbyBgm.currentTime = 0;
+}
+
+function timbreMastered() {
+    console.log("timbreMastered called");
+    stopBackgroundMusic();
+    
+    // Play popup notification sound
+    const popupSound = new Audio('recommendations/popupnotif.mp3');
+    const sfxVolume = parseInt(localStorage.getItem("soundVolume") || "70", 10) / 100;
+    popupSound.volume = 0.7 * sfxVolume; // Base volume 0.7, scaled by SFX slider
+    popupSound.play().catch(err => console.warn("Popup sound play blocked:", err));
+    
+    if (timbreMasteredPopup) {
+        console.log("Showing timbre mastered popup");
+        timbreMasteredPopup.classList.add('show');
+
+        setTimeout(() => {
+            console.log("Hiding timbre mastered popup");
+            timbreMasteredPopup.classList.remove('show');
+
+            if (preQuestionPopup) {
+                console.log("Showing pre-question popup");
+                
+                // Play time to test sound
+                const timeToTestSound = new Audio('recommendations/timetotest.mp3');
+                const sfxVolume = parseInt(localStorage.getItem("soundVolume") || "70", 10) / 100;
+                timeToTestSound.volume = 0.7 * sfxVolume; // Base volume 0.7, scaled by SFX slider
+                timeToTestSound.play().catch(err => console.warn("Time to test sound play blocked:", err));
+                
+                preQuestionPopup.classList.add('show');
+                setTimeout(() => {
+                    console.log("Hiding pre-question popup and starting question phase");
+                    preQuestionPopup.classList.remove('show');
+                    startQuestionPhase();
+                }, 2000);
+            } else {
+                console.log("Pre-question popup not found, starting question phase directly");
+                startQuestionPhase();
+            }
+        }, 2500);
+    } else {
+        console.log("Timbre mastered popup not found");
+        if (preQuestionPopup) {
+            console.log("Showing pre-question popup");
+            preQuestionPopup.classList.add('show');
+            setTimeout(() => {
+                console.log("Hiding pre-question popup and starting question phase");
+                preQuestionPopup.classList.remove('show');
+                startQuestionPhase();
+            }, 2000);
+        } else {
+            console.log("Pre-question popup not found, starting question phase directly");
+            startQuestionPhase();
+        }
+    }
+}
+
+// END GAME
+function endGame() {
+    console.log("endGame called with hearts:", hearts);
+    if (hearts > 0) {
+        // Win
+        console.log("Player won, starting question phase sequence");
+        setTimeout(() => {
+            console.log("Showing pre-question popup from endGame");
+            preQuestionPopup.classList.add('show');
+            setTimeout(() => {
+                console.log("Hiding pre-question popup and starting question phase from endGame");
+                preQuestionPopup.classList.remove('show');
+                startQuestionPhase();
+            }, 2000);
+        }, 1000);
+    } else {
+        // Lose
+        console.log("Player lost, showing retry popup");
+        setTimeout(() => {
+            retryPopup.classList.add('show');
+        }, 1000);
+    }
+}
+
+// DIFFICULTY BUTTONS
+difficultyButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+        // Stop lobby BGM immediately when button is pressed
+        if (window.lobbyBgmInstance) {
+            console.log("Stopping lobby BGM - difficulty selected");
+            window.lobbyBgmInstance.pause();
+            window.lobbyBgmInstance.currentTime = 0;
+            window.lobbyBgmInstance = null; // Clear reference
+        }
+        
+        // Play tap button sound
+        const tapSound = new Audio('recommendations/tapbutton.mp3');
+        tapSound.volume = 0.6;
+        tapSound.play().catch(err => console.warn("Tap button sound play blocked:", err));
+        
+        currentDifficulty = btn.dataset.diff;
+        const settings = difficultySettings[currentDifficulty];
+        totalRounds = settings.rounds;
+        
+        // Store artist difficulty for Level 5 (convert to uppercase)
+        const difficultyUpper = currentDifficulty.toUpperCase();
+        localStorage.setItem("level5ArtistDifficulty", difficultyUpper);
+        console.log("Stored Level 5 artist difficulty:", difficultyUpper);
+
+        // Hide difficulty screen
+        difficultyScreen.style.display = 'none';
+        difficultyScreen.classList.remove('show');
+
+        // Show afterdiff screen after difficulty selection
+        const afterdiffScreen = document.getElementById("afterdiff-screen-level5");
+        afterdiffScreen.style.display = "block";
+        
+        // Trigger smooth fade-in of the afterdiff image
+        setTimeout(() => {
+            const afterdiffImage = document.getElementById("afterdiff-image-level5");
+            afterdiffImage.style.opacity = "1";
+        }, 100);
+        
+        // After 5 seconds, fade out afterdiff and start countdown
+        setTimeout(() => {
+            // Fade out the afterdiff image
+            const afterdiffImage = document.getElementById("afterdiff-image-level5");
+            afterdiffImage.style.opacity = "0";
+            
+            // After fade-out completes (1.5s), hide screen and start countdown
+            setTimeout(() => {
+                afterdiffScreen.style.display = "none";
+                
+                // Show all game elements when afterdiff disappears
+                const bgVideo = document.getElementById('bg-video');
+                const centerTv = document.querySelector('.center-tv');
+                const tvContainer = document.getElementById('tv-container');
+                const bottomInstruments = document.querySelector('.bottom-instruments');
+                const heartsIndicator = document.getElementById('hearts-indicator');
+                const speakerDisplay = document.getElementById('speaker-display');
+                
+                if (bgVideo) bgVideo.style.display = 'block';
+                if (centerTv) centerTv.style.display = 'block';
+                if (tvContainer) tvContainer.style.display = 'flex';
+                if (bottomInstruments) bottomInstruments.style.display = 'flex';
+                if (heartsIndicator) heartsIndicator.style.display = 'flex';
+                if (speakerDisplay) speakerDisplay.style.display = 'block';
+
+                // Start countdown after transition completes
+                // Play countdown audio when countdown actually starts
+                const countdownAudio = new Audio('recommendations/countdown.mp3');
+                const sfxVolume = parseInt(localStorage.getItem("soundVolume") || "70", 10) / 100;
+                countdownAudio.volume = 0.8 * sfxVolume; // Base volume 0.8, scaled by SFX slider
+                countdownAudio.play().catch(err => console.warn("Countdown audio play blocked:", err));
+                
+                startCountdown(() => {
+                    // Show settings icon after countdown
+                    setTimeout(() => {
+                        settingsIcon.classList.add('show');
+                    }, 200);
+
+                    // Start background music and game after countdown
+                    playBackgroundMusic();
+                    startRound();
+                });
+            }, 1500); // Wait for fade-out transition to complete
+        }, 5000); // 5 seconds before starting fade-out
+
+        // Show difficulty display with transition
+        if (currentDifficulty === 'easy') difficultyImg.src = 'images/easydiff.png';
+        else if (currentDifficulty === 'normal') difficultyImg.src = 'images/normaldiff.png';
+        else if (currentDifficulty === 'hard') difficultyImg.src = 'images/harddiff.png';
+        
+        difficultyDisplay.style.display = 'block';
+        setTimeout(() => {
+            difficultyDisplay.classList.add('show');
+        }, 100);
+
+        settingsIcon.classList.add('show');
+        
+        // Set higher background music volume for easy difficulty
+        let musicVolume = 0.3; // Default volume
+        if (currentDifficulty === 'easy') {
+            musicVolume = 0.5; // Increased volume for easy
+        } else if (currentDifficulty === 'normal') {
+            musicVolume = 0.3;
+        } else if (currentDifficulty === 'hard') {
+            musicVolume = 0.3;
+        }
+        
+        // Update background music volume
+        [easyBg, normalBg, hardBg].forEach(audio => {
+            if (audio) audio.volume = musicVolume;
+        });
+
+        // Update instrument sounds based on difficulty
+        if (currentDifficulty === 'easy') {
+            drumsetAudio.src = 'level5audio/easydrums.m4a';
+            violinAudio.src = 'level5audio/easyviolin.m4a';
+            guitarAudio.src = 'level5audio/easyguitar.m4a';
+            pianoAudio.src = 'level5audio/easypiano.m4a';
+        } else if (currentDifficulty === 'normal') {
+            drumsetAudio.src = 'level5audio/normaldrums.m4a';
+            violinAudio.src = 'level5audio/normalviolin.m4a';
+            guitarAudio.src = 'level5audio/normalguitar.m4a';
+            pianoAudio.src = 'level5audio/normalpiano.m4a';
+        } else if (currentDifficulty === 'hard') {
+            drumsetAudio.src = 'level5audio/harddrums.m4a';
+            violinAudio.src = 'level5audio/hardviolin.m4a';
+            guitarAudio.src = 'level5audio/hardguitar.m4a';
+            pianoAudio.src = 'level5audio/hardpiano.m4a';
+        }
+
+        [drumsetAudio, violinAudio, guitarAudio, pianoAudio].forEach(a => {
+            if (a) a.load();
+        });
+
+        // Reset game
+        hearts = 3;
+        correctCount = 0;
+        currentRound = 0;
+        updateHearts();
+
+        // Game will start after countdown (which starts after afterdiff)
+        // The startCountdown() is already called in the afterdiff timeout above
+    });
+});
+
+// INITIALIZE
+updateHearts();
+
+// Handle intro video
+const introVideo = document.getElementById('intro-video');
+if (introVideo) {
+    introVideo.addEventListener('ended', () => {
+        introVideo.style.display = 'none';
+        
+        // Show difficulty screen directly after intro
+        if (difficultyScreen) {
+            difficultyScreen.style.display = 'block';
+            difficultyScreen.classList.add('show');
+            
+            // Play lobby BGM on difficulty selection screen
+            window.lobbyBgmInstance = new Audio("lobby bgm/LOBBY BGM.m4a");
+            window.lobbyBgmInstance.loop = true;
+            window.lobbyBgmInstance.volume = 1.0; // Maximum volume for difficulty screen
+            console.log("Lobby BGM created for difficulty screen");
+            
+            // Try multiple approaches to start music
+            const tryStartMusic = () => {
+                window.lobbyBgmInstance.play().then(() => {
+                    console.log("Lobby BGM started successfully");
+                }).catch(err => {
+                    console.log("Lobby BGM play blocked, will try on user interaction");
+                });
+            };
+            
+            // Try immediately
+            tryStartMusic();
+            
+            // Also try after a short delay (sometimes helps with autoplay)
+            setTimeout(tryStartMusic, 100);
+            
+            // Add click handler as last resort
+            const startLobbyBgm = () => {
+                window.lobbyBgmInstance.play().catch(err => console.warn("Lobby BGM play blocked:", err));
+                document.removeEventListener('click', startLobbyBgm);
+            };
+            document.addEventListener('click', startLobbyBgm);
+        }
+    });
+} else {
+    // Show difficulty screen if no video
+    if (difficultyScreen) {
+        difficultyScreen.style.display = 'block';
+        difficultyScreen.classList.add('show');
+        
+        // Play lobby BGM on difficulty selection screen
+        window.lobbyBgmInstance = new Audio("lobby bgm/LOBBY BGM.m4a");
+        window.lobbyBgmInstance.loop = true;
+        window.lobbyBgmInstance.volume = 1.0; // Maximum volume for difficulty screen
+        console.log("Lobby BGM created for difficulty screen (no video)");
+        
+        // Try multiple approaches to start music
+        const tryStartMusic = () => {
+            window.lobbyBgmInstance.play().then(() => {
+                console.log("Lobby BGM started successfully");
+            }).catch(err => {
+                console.log("Lobby BGM play blocked, will try on user interaction");
+            });
+        };
+        
+        // Try immediately
+        tryStartMusic();
+        
+        // Also try after a short delay (sometimes helps with autoplay)
+        setTimeout(tryStartMusic, 100);
+        
+        // Add click handler as last resort
+        const startLobbyBgm = () => {
+            window.lobbyBgmInstance.play().catch(err => console.warn("Lobby BGM play blocked:", err));
+            document.removeEventListener('click', startLobbyBgm);
+        };
+        document.addEventListener('click', startLobbyBgm);
+    }
+}
+
+// INSTRUMENT CLICKS
+instruments.forEach(inst => {
+    inst.addEventListener('click', () => {
+        if (questionPhaseActive) return;
+        if (!inst.classList.contains('visible')) return;
+
+        inst.classList.add('instrument-click-anim');
+        setTimeout(() => inst.classList.remove('instrument-click-anim'), 350);
+
+        if (inst === currentInstrument) {
+            // Correct
+            inst.classList.add('correct');
+            showFeedback('Correct! 🎉');
+            // Stop the current instrument track once it has been answered
+            stopInstrumentSounds();
+            correctCount++;
+            currentRound++;
+            if (correctCount >= 3 && !questionPhaseActive) {
+                questionPhaseActive = true;
+                setTimeout(() => {
+                    inst.classList.remove('correct');
+                    timbreMastered();
+                }, 1500);
+            } else {
+                setTimeout(() => {
+                    inst.classList.remove('correct');
+                    startRound();
+                }, 1500);
+            }
+        } else {
+            // Wrong
+            inst.classList.add('wrong');
+            hearts--;
+            updateHearts();
+            showFeedback('Wrong! Try again. 💔', 'error');
+            if (hearts <= 0) {
+                endGame();
+            } else {
+                setTimeout(() => {
+                    inst.classList.remove('wrong');
+                }, 1000);
+            }
+        }
+    });
+});
+
+// SETTINGS
+settingsIcon.addEventListener('click', (e) => {
+    e.stopPropagation();
+    
+    // Play tap button sound
+    const tapSound = new Audio('recommendations/tapbutton.mp3');
+    tapSound.volume = 0.6;
+    tapSound.play().catch(err => console.warn("Tap button sound play blocked:", err));
+    
+    settingsPopup.classList.add('show');
+    settingsOverlay.classList.add('show');
+});
+
+settingsOverlay.addEventListener('click', () => {
+    settingsPopup.classList.remove('show');
+    settingsOverlay.classList.remove('show');
+});
+
+// X button in settings - close settings popup
+const settingsXBtn = document.getElementById('settings-x-btn');
+if (settingsXBtn) {
+    settingsXBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        
+        // Play tap button sound
+        const tapSound = new Audio('recommendations/tapbutton.mp3');
+        tapSound.volume = 0.6;
+        tapSound.play().catch(err => console.warn("Tap button sound play blocked:", err));
+        
+        console.log("X button clicked - closing settings");
+        settingsPopup.classList.remove('show');
+        settingsOverlay.classList.remove('show');
+    });
+}
+
+// Exit button in settings - go back to index.html
+const settingsExitBtn = document.getElementById('settings-exit-btn');
+if (settingsExitBtn) {
+    settingsExitBtn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        
+        // Play tap button sound with delay for navigation
+        const tapSound = new Audio('recommendations/tapbutton.mp3');
+        tapSound.volume = 0.6;
+        tapSound.play().then(() => {
+            console.log("Exit button sound played successfully");
+            // Navigate after sound plays
+            setTimeout(() => {
+                console.log("Exit button - returning to lobby");
+                window.location.href = "index.html";
+            }, 100);
+        }).catch(err => {
+            console.warn("Exit button sound play blocked:", err);
+            // Still navigate even if sound fails
+            console.log("Exit button - returning to lobby");
+            window.location.href = "index.html";
+        });
+    });
+}
+
+// RETRY
+const replayButton = document.getElementById('replayButton');
+if (replayButton) {
+    replayButton.addEventListener('click', () => {
+        // Play tap button sound
+        const tapSound = new Audio('recommendations/tapbutton.mp3');
+        tapSound.volume = 0.6;
+        tapSound.play().catch(err => console.warn("Tap button sound play blocked:", err));
+        
+        // Clear level 5 completion data but keep character selection
+        localStorage.removeItem('selectedArtistLevel5');
+        localStorage.removeItem('level5Difficulty');
+        
+        // Go to level 1 with character preserved
+        window.location.href = "level1.html?preserveCharacter=true";
+    });
+}
+
+// RETRY BUTTON HANDLER
+const retryBtn = document.getElementById('retry-btn');
+if (retryBtn) {
+    retryBtn.addEventListener('click', () => {
+        // Play tap button sound with delay for navigation
+        const tapSound = new Audio('recommendations/tapbutton.mp3');
+        tapSound.volume = 0.6;
+        tapSound.play().then(() => {
+            console.log("Retry button sound played successfully");
+            // Navigate after sound plays
+            setTimeout(() => {
+                window.location.reload();
+            }, 100);
+        }).catch(err => {
+            console.warn("Retry button sound play blocked:", err);
+            // Still navigate even if sound fails
+            window.location.reload();
+        });
+    });
+}
+
+// QUESTION PHASE VARIABLES
+let currentQuestionIndex = 0;
+const playerAnswers = [];
+
+// Function to load saved answers
+function loadSavedAnswers() {
+    const saved = localStorage.getItem("level5Answers");
+    if (saved) {
+        const parsed = JSON.parse(saved);
+        playerAnswers.length = 0; // Clear current array
+        playerAnswers.push(...parsed); // Load saved answers
+        console.log("Level 5 answers loaded:", playerAnswers);
+        return true;
+    }
+    return false;
+}
+
+// Function to view saved answers (available in console)
+function viewSavedAnswers() {
+    const saved = localStorage.getItem("level5Answers");
+    if (saved) {
+        const answers = JSON.parse(saved);
+        console.log("=== LEVEL 5 SAVED ANSWERS ===");
+        answers.forEach((answer, index) => {
+            console.log(`Question ${index + 1}: ${answer || "(No answer)"}`);
+        });
+        console.log("Total answers saved:", answers.length);
+        return answers;
+    } else {
+        console.log("No saved answers found for Level 5");
+        return null;
+    }
+}
+
+// Make function globally accessible for debugging
+window.viewLevel5Answers = viewSavedAnswers;
+
+// Function to clear saved answers
+window.clearLevel5Answers = function() {
+    localStorage.removeItem("level5Answers");
+    console.log("Level 5 answers cleared from storage");
+};
+
+// Process Level 5 answers for scoring
+function processLevel5Answers() {
+    console.log("Processing Level 5 answers for scoring...");
+    
+    playerAnswers.forEach((answer, index) => {
+        if (answer) {
+            const answerType = determineAnswerType(answer, 5);
+            console.log(`Level 5 Question ${index + 1}: "${answer}" -> ${answerType}`);
+            
+            // Add points for each answer (no artist yet)
+            genreScoring.addPoints(5, answerType, null);
+        }
+    });
+}
+
+// QUESTION PHASE
+const questionsData = [
+    {
+        text: "1. Do you like soft and dreamy sounds or bright and playful ones?",
+        options: ["Soft and dreamy", "Bright and playful", "Both", "Others"]
+    },
+    {
+        text: "2. When you want to relax, do you prefer mellow background sounds or energetic guitar sounds?",
+        options: ["Mellow background", "Energetic guitar", "Depends on mood", "Others"]
+    },
+    {
+        text: "3. Do you connect more with soft calm voices or deep emotional voices?",
+        options: ["Soft calm voices", "Deep emotional voices", "Both", "Others"]
+    }
+];
+
+function startQuestionPhase() {
+    console.log("startQuestionPhase called");
+    questionPhaseActive = true;
+    
+    // Try to load previously saved answers
+    const hasSavedAnswers = loadSavedAnswers();
+    if (hasSavedAnswers) {
+        console.log("Found saved answers, starting from first question");
+        currentQuestionIndex = 0;
+    } else {
+        console.log("No saved answers found, starting fresh");
+        currentQuestionIndex = 0;
+    }
+    
+    stopAllLevel5SoundsExceptLobby();
+    playLobbyBgmInLevel();
+    console.log("About to show first question");
+    showQuestion(currentQuestionIndex);
+}
+
+function showQuestion(index) {
+    if (index >= questionsData.length) {
+        console.log("Player Answers:", playerAnswers);
+        endQuestionPhase();
+        return;
+    }
+
+    stopBackgroundMusic();
+
+    const qData = questionsData[index];
+    const questionTextEl = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    
+    console.log("Showing question:", qData.text);
+    console.log("Question text element:", questionTextEl);
+    console.log("Options container element:", optionsContainer);
+
+    if (!questionTextEl || !optionsContainer) {
+        console.error("Question elements not found!");
+        return;
+    }
+
+    questionTextEl.textContent = qData.text;
+    optionsContainer.innerHTML = '';
+
+    qData.options.forEach(optText => {
+        const optEl = document.createElement('div');
+        optEl.className = 'option';
+        optEl.textContent = optText;
+        optEl.addEventListener('click', () => {
+            optionsContainer.querySelectorAll('.option').forEach(o => o.classList.remove('selected'));
+            optEl.classList.add('selected');
+            
+            // Remove any existing text input
+            const existingInput = optionsContainer.querySelector(".other-input");
+            if (existingInput) {
+                existingInput.remove();
+            }
+            
+            if (optText === "Others") {
+                // Set flag that player used "others" option
+                localStorage.setItem("usedOthers", "true");
+                
+                // Create text input for custom answer
+                const input = document.createElement("input");
+                input.type = "text";
+                input.className = "other-input";
+                input.placeholder = "Type your answer here...";
+                input.className = "other-input option"; // Use existing option classes
+                
+                input.addEventListener("input", () => {
+                    playerAnswers[index] = input.value.trim();
+                });
+                
+                input.addEventListener("focus", () => {
+                    input.style.borderColor = "#00bfff";
+                    input.style.boxShadow = "0 0 15px #00bfff";
+                });
+                
+                input.addEventListener("blur", () => {
+                    input.style.borderColor = "#ff4da6";
+                    input.style.boxShadow = "none";
+                });
+                
+                optionsContainer.appendChild(input);
+                input.focus();
+                playerAnswers[index] = ""; // Initialize as empty
+            } else {
+                // Set flag that player used regular option
+                localStorage.setItem("usedOthers", "false");
+                playerAnswers[index] = optText;
+            }
+            
+            // No scoring during questions - only artist-based scoring
+        });
+        optionsContainer.appendChild(optEl);
+    });
+
+    console.log("Adding show class to question popup");
+    questionPopup.classList.add('show');
+}
+
+document.getElementById('next-btn').addEventListener('click', () => {
+    const optionsContainer = document.getElementById('options-container');
+    const selected = optionsContainer.querySelector('.option.selected');
+    
+    // Check if "Others" is selected but input is empty
+    if (selected && selected.textContent === "Others") {
+        const otherInput = optionsContainer.querySelector(".other-input");
+        if (!otherInput || otherInput.value.trim() === "") {
+            // Show error feedback
+            otherInput.style.borderColor = "#ff4444";
+            otherInput.style.boxShadow = "0 0 15px #ff4444";
+            otherInput.placeholder = "Please enter your answer...";
+            
+            setTimeout(() => {
+                otherInput.style.borderColor = "#ff4da6";
+                otherInput.style.boxShadow = "none";
+                otherInput.placeholder = "Type your answer here...";
+            }, 2000);
+            return; // Don't proceed
+        }
+    }
+    
+    if (!selected) {
+        alert('Please select an option before continuing.');
+        return;
+    }
+
+    questionPopup.classList.remove('show');
+    currentQuestionIndex++;
+    setTimeout(() => {
+        showQuestion(currentQuestionIndex);
+    }, 500);
+});
+
+function endQuestionPhase() {
+    questionPhaseActive = false;
+    
+    // Save player answers to localStorage
+    localStorage.setItem("level5Answers", JSON.stringify(playerAnswers));
+    console.log("Level 5 answers saved:", playerAnswers);
+    
+    // Process answers for scoring
+    processLevel5Answers();
+    
+    // Get the stored difficulty and load corresponding artists
+    const storedDifficulty = localStorage.getItem("level5ArtistDifficulty") || "EASY";
+    console.log("Loading artists for difficulty:", storedDifficulty);
+    loadArtistsByDifficulty(storedDifficulty);
+    
+    artistPopup.classList.add('show');
+    setTimeout(() => {
+        document.getElementById('artist-container').classList.add('show');
+        document.getElementById('artist-confirm-btn').classList.add('show');
+        setupArtistSelection();
+    }, 500);
+}
+
+// ARTIST SELECTION
+function setupArtistSelection() {
+    document.querySelectorAll('.artist-card').forEach(card => {
+        card.addEventListener('click', (e) => {
+            e.stopPropagation();
+            
+            // Check if clicking on image or if card is already selected
+            const isImageClick = e.target.tagName === 'IMG';
+            const isAlreadySelected = card.classList.contains("selected");
+            
+            if (isImageClick && !isAlreadySelected) {
+                // Show description popup when clicking on artist image
+                const artistName = card.dataset.artist;
+                showArtistDescription(artistName);
+                return;
+            }
+            
+            document.querySelectorAll('.artist-card').forEach(c => c.classList.remove('selected'));
+            card.classList.add('selected');
+            selectedArtist = card.dataset.artist;
+            document.getElementById('artist-confirm-btn').disabled = false;
+        });
+    });
+}
+
+// Artist confirm button handler
+document.getElementById('artist-confirm-btn').addEventListener('click', () => {
+    if (!selectedArtist) return;
+    
+    localStorage.setItem("selectedArtistLevel5", selectedArtist);
+    console.log("Artist confirmed:", selectedArtist);
+    
+    // Add scoring based on selected artist only (answers already scored)
+    genreScoring.addPoints(5, null, selectedArtist);
+    
+    // Play tap button sound
+    const tapSound = new Audio('recommendations/tapbutton.mp3');
+    tapSound.volume = 0.6;
+    tapSound.play().catch(err => console.warn("Tap sound play blocked:", err));
+    
+    if (lobbyBgm) {
+        lobbyBgm.pause();
+        lobbyBgm.currentTime = 0;
+    }
+    
+    // Create and show Game Complete popup directly
+    const gameCompletePopup = document.createElement('div');
+    gameCompletePopup.id = 'game-complete-popup';
+    gameCompletePopup.className = 'level-complete-content';
+    gameCompletePopup.style.cssText = `
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0);
+        background: linear-gradient(135deg, rgba(30, 30, 50, 0.95) 0%, rgba(20, 20, 40, 0.98) 100%);
+        padding: 70px 90px;
+        border-radius: 40px;
+        text-align: center;
+        box-shadow: 0 0 60px rgba(255, 77, 166, 0.6), 0 0 100px rgba(0, 191, 255, 0.4), inset 0 0 60px rgba(102, 126, 234, 0.15);
+        animation: popUp 0.5s ease-out forwards;
+        border: 4px solid;
+        border-image: linear-gradient(45deg, #ff4da6, #00bfff, #ff4da6) 1;
+        z-index: 20000;
+    `;
+    
+    gameCompletePopup.innerHTML = `
+        <h1 class="complete-title">
+            <span class="emoji">🏆</span>
+            <span class="gradient-text">GAME COMPLETE!</span>
+            <span class="emoji">🏆</span>
+        </h1>
+        <p class="complete-message">Congratulations! You've completed all levels!</p>
+    `;
+    
+    document.body.appendChild(gameCompletePopup);
+    
+    // After 2 seconds, remove Game Complete popup and show outputload video
+    setTimeout(() => {
+        gameCompletePopup.remove();
+        
+        // Create and show outputload video
+        const outputloadVideo = document.createElement('video');
+        outputloadVideo.id = 'outputload-video';
+        outputloadVideo.style.cssText = `
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: 30000;
+        `;
+        outputloadVideo.autoplay = true;
+        outputloadVideo.muted = true;
+        
+        // Create and play analyzing sound
+        const analyzingSound = new Audio('recommendations/analyzing.m4a');
+        const sfxVolume = parseInt(localStorage.getItem("soundVolume") || "70", 10) / 100;
+        analyzingSound.volume = 0.8 * sfxVolume; // Base volume 0.8, scaled by SFX slider
+        analyzingSound.play().catch(err => console.warn("Analyzing sound play blocked:", err));
+        
+        const source = document.createElement('source');
+        source.src = 'lastdesigns/outputload.mp4';
+        source.type = 'video/mp4';
+        
+        outputloadVideo.appendChild(source);
+        document.body.appendChild(outputloadVideo);
+        
+        // When video ends, stop analyzing sound and redirect
+        outputloadVideo.addEventListener('ended', () => {
+            analyzingSound.pause();
+            analyzingSound.currentTime = 0;
+            // Store completion flag in localStorage
+            localStorage.setItem('level5Completed', 'true');
+            // Redirect to the results page
+            window.location.href = 'outputbg-results.html';
+        });
+    }, 2000);
+});
+
+// GAME COMPLETE BUTTON
+document.getElementById('next-level-btn').addEventListener('click', () => {
+    // Play tap button sound
+    const tapSound = new Audio('recommendations/tapbutton.mp3');
+    tapSound.volume = 0.6;
+    tapSound.play().catch(err => console.warn("Tap button sound play blocked:", err));
+    
+    // Mark Level 5 as completed
+    localStorage.setItem("level5Completed", "true");
+    // Redirect to outputbg-results.html
+    window.location.href = 'outputbg-results.html';
+});
+
+// SETTINGS SLIDERS
+const musicSlider = document.getElementById('musicRange');
+const soundSlider = document.getElementById('soundRange');
+const brightnessSlider = document.getElementById('brightnessRange');
+
+// Load saved slider values
+const savedMusicVolume = localStorage.getItem("musicVolume") || "70";
+const savedSoundVolume = localStorage.getItem("soundVolume") || "70";
+const savedBrightness = localStorage.getItem("brightness") || "50";
+
+musicSlider.value = savedMusicVolume;
+soundSlider.value = savedSoundVolume;
+brightnessSlider.value = savedBrightness;
+
+function updateSliderGradient(slider, color) {
+    const value = (slider.value - slider.min) / (slider.max - slider.min) * 100;
+    slider.style.background = `linear-gradient(to right, ${color} ${value}%, #b0b0b0 ${value}%)`;
+}
+
+if (brightnessSlider) {
+    document.body.style.filter = `brightness(${brightnessSlider.value / 50})`;
+    brightnessSlider.addEventListener('input', () => {
+        const value = brightnessSlider.value / 50;
+        document.body.style.filter = `brightness(${value})`;
+        updateSliderGradient(brightnessSlider, '#ff4da6');
+        localStorage.setItem("brightness", brightnessSlider.value);
+    });
+}
+
+if (musicSlider) {
+    musicSlider.addEventListener('input', () => {
+        updateSliderGradient(musicSlider, '#ff4da6');
+        localStorage.setItem("musicVolume", musicSlider.value);
+        
+        // Adjust Level 5 background music volume
+        const volume = musicSlider.value / 100;
+        [easyBg, normalBg, hardBg].forEach(audio => {
+            if (audio) audio.volume = volume;
+        });
+        
+        // Also update lobby BGM if playing
+        if (lobbyBgm && !lobbyBgm.paused) {
+            lobbyBgm.volume = volume;
+        }
+    });
+}
+
+// SFX - Controls all sound effects including musical instruments
+if (soundSlider) {
+    soundSlider.addEventListener('input', () => {
+        updateSliderGradient(soundSlider, '#ff4da6');
+        localStorage.setItem("soundVolume", soundSlider.value);
+        
+        // Adjust instrument sounds volume
+        const sfxVolume = soundSlider.value / 100;
+        [drumsetAudio, violinAudio, guitarAudio, pianoAudio].forEach(audio => {
+            if (audio) audio.volume = sfxVolume;
+        });
+    });
+}
+
+// Initialize sliders
+updateSliderGradient(musicSlider, '#ff4da6');
+updateSliderGradient(soundSlider, '#ff4da6');
+updateSliderGradient(brightnessSlider, '#ff4da6');
+
+// Set initial background music volume
+const initialMusicVolume = musicSlider ? (musicSlider.value / 100 || 0.7) : 0.7;
+[easyBg, normalBg, hardBg].forEach(audio => {
+    if (audio) audio.volume = initialMusicVolume;
+});
+
+// Set initial instrument sounds volume
+const initialSfxVolume = soundSlider ? (soundSlider.value / 100 || 0.7) : 0.7;
+[drumsetAudio, violinAudio, guitarAudio, pianoAudio].forEach(audio => {
+    if (audio) audio.volume = initialSfxVolume;
+});
+
+// INITIALIZE
+updateHearts();
+
+</script>
+</body>
+</html>

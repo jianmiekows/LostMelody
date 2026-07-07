@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Game Tutorial</title>
+  <style>
+    body, html {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: Arial, sans-serif;
+    }
+
+    #tutorial-bg {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: -1;
+    }
+
+    .tutorial-content {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      text-align: center;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+
+    .level-books {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 60px;
+      margin-top: 20px;
+    }
+
+    .top-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 180px;
+    }
+
+    .bottom-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 180px;
+      margin-top: -20px;
+    }
+
+    .tutsdone-container {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-top: 40px;
+    }
+
+    .tutsdone-image {
+      width: 100px;
+      height: auto;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+      filter: drop-shadow(0 8px 15px rgba(0, 0, 0, 0.6));
+      position: relative;
+    }
+
+    .tutsdone-image:hover {
+      transform: scale(1.1);
+    }
+
+    .level-book {
+      width: 150px;
+      height: auto;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+      filter: drop-shadow(0 8px 15px rgba(0, 0, 0, 0.6));
+      position: relative;
+    }
+
+    .level-book::after {
+      content: '';
+      position: absolute;
+      bottom: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80%;
+      height: 15px;
+      background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.4) 0%, transparent 70%);
+      border-radius: 50%;
+      z-index: -1;
+    }
+
+    .level-book:hover {
+      transform: scale(1.1);
+    }
+
+    .tutorial-text {
+      background-color: rgba(0, 0, 0, 0.7);
+      padding: 20px;
+      border-radius: 10px;
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .level-tutorial {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: relative;
+    }
+
+    .level-tutorial.active {
+      display: block;
+    }
+
+    .tutorial-layout {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 90%;
+      max-width: 1200px;
+      gap: 20px;
+      height: 100%;
+    }
+
+    .explain-section {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .pic-section {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .explain-image, .pic-image {
+      max-width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      animation: zoomInOut 3s ease-in-out infinite;
+      cursor: pointer;
+      transition: transform 0.3s ease;
+    }
+
+    .explain-image:hover, .pic-image:hover {
+      animation-play-state: paused;
+      transform: scale(1.05);
+    }
+
+    @keyframes zoomInOut {
+      0% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.1);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      backdrop-filter: blur(10px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-image {
+      max-width: 80%;
+      max-height: 80%;
+      object-fit: contain;
+      transform: scale(1.2);
+      animation: modalZoom 0.3s ease-out;
+    }
+
+    @keyframes modalZoom {
+      from {
+        transform: scale(0.8);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1.2);
+        opacity: 1;
+      }
+    }
+
+    .close-btn {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      border: none;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      font-size: 1.5em;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.3s;
+      z-index: 1000;
+    }
+
+    .close-btn:hover {
+      background: rgba(255, 0, 0, 0.8);
+    }
+
+    h1 {
+      font-size: 2.5em;
+      margin-bottom: 20px;
+      color: #ffcc00;
+      text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+    }
+
+    .intro-video-screen {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: black;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+    }
+
+    #tutsintro-video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .skip-intro-btn {
+      position: absolute;
+      bottom: 80px;
+      left: 50%;
+      transform: translateX(-50%);
+      cursor: pointer;
+      transition: all 0.5s ease;
+      z-index: 2001;
+      width: auto;
+      height: auto;
+      max-width: 200px;
+      opacity: 0;
+      animation: fadeInUp 1.5s ease-out 0.5s forwards;
+    }
+
+    .skip-intro-btn:hover {
+      transform: translateX(-50%) scale(1.1);
+      filter: brightness(1.2);
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateX(-50%) translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    }
+
+      </style>
+</head>
+<body>
+  <!-- Tutorial Intro Video Screen -->
+  <div id="intro-video-screen" class="intro-video-screen">
+    <video id="tutsintro-video" autoplay muted>
+      <source src="tutsvideos/tutsintro.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+    <img src="tutsimage/tutsenter.png" class="skip-intro-btn" alt="Enter Tutorial" onclick="skipIntro()">
+  </div>
+
+  <video id="tutorial-bg" autoplay muted loop>
+    <source src="tutsvideos/levelbooksbg.mp4" type="video/mp4">
+    Your browser does not support the video tag.
+  </video>
+
+  <div class="tutorial-content">
+    <button class="close-btn" onclick="handleCloseButton()">
+      <img src="tutsimage/xbutt.png" alt="Close" style="width: 30px; height: 30px;">
+    </button>
+    
+    <!-- Book Selection Screen -->
+    <div id="book-selection" class="book-selection">
+      <div class="level-books">
+        <div class="top-row">
+          <img src="tutsimage/level1book.png" class="level-book" alt="Level 1" onclick="playTapAndShowLevel(1)">
+          <img src="tutsimage/level2book.png" class="level-book" alt="Level 2" onclick="playTapAndShowLevel(2)">
+          <img src="tutsimage/level3book.png" class="level-book" alt="Level 3" onclick="playTapAndShowLevel(3)">
+        </div>
+        <div class="bottom-row">
+          <img src="tutsimage/level4book.png" class="level-book" alt="Level 4" onclick="playTapAndShowLevel(4)">
+          <img src="tutsimage/level5book.png" class="level-book" alt="Level 5" onclick="playTapAndShowLevel(5)">
+        </div>
+      </div>
+      
+      <!-- Tutorials Done Image -->
+      <div class="tutsdone-container">
+        <img src="tutsimage/tutsdone.png" class="tutsdone-image" alt="Tutorials Done" onclick="handleTutsDoneClick()">
+      </div>
+    </div>
+
+    <!-- Level 1 Tutorial -->
+    <div id="level1-tutorial" class="level-tutorial">
+      <img id="tutorial-bg-1" src="tutsimage/level1tutsbg.jpg" alt="Level 1 Tutorial Background" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1;">
+      <div class="tutorial-layout">
+        <div class="explain-section">
+          <img src="tutsimage/level1explain.png" class="explain-image" alt="Level 1 Explanation" onclick="playTapAndShowModal(this.src)">
+        </div>
+        <div class="pic-section">
+          <img src="tutsimage/level1pic.jpg" class="pic-image" alt="Level 1 Picture" onclick="playTapAndShowModal(this.src)">
+        </div>
+      </div>
+    </div>
+
+    <!-- Level 2 Tutorial -->
+    <div id="level2-tutorial" class="level-tutorial">
+      <img id="tutorial-bg-2" src="tutsimage/level2tutsbg.jpg" alt="Level 2 Tutorial Background" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1;">
+      <div class="tutorial-layout">
+        <div class="explain-section">
+          <img src="tutsimage/level2explain.png" class="explain-image" alt="Level 2 Explanation" onclick="playTapAndShowModal(this.src)">
+        </div>
+        <div class="pic-section">
+          <img src="tutsimage/level2pic.jpg" class="pic-image" alt="Level 2 Picture" onclick="playTapAndShowModal(this.src)">
+        </div>
+      </div>
+    </div>
+
+    <!-- Level 3 Tutorial -->
+    <div id="level3-tutorial" class="level-tutorial">
+      <img id="tutorial-bg-3" src="tutsimage/level3tutsbg.jpg" alt="Level 3 Tutorial Background" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1;">
+      <div class="tutorial-layout">
+        <div class="explain-section">
+          <img src="tutsimage/level3explain.png" class="explain-image" alt="Level 3 Explanation" onclick="playTapAndShowModal(this.src)">
+        </div>
+        <div class="pic-section">
+          <img src="tutsimage/level3pic.jpg" class="pic-image" alt="Level 3 Picture" onclick="playTapAndShowModal(this.src)">
+        </div>
+      </div>
+    </div>
+
+    <!-- Level 4 Tutorial -->
+    <div id="level4-tutorial" class="level-tutorial">
+      <img id="tutorial-bg-4" src="tutsimage/level4tutsbg.jpg" alt="Level 4 Tutorial Background" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1;">
+      <div class="tutorial-layout">
+        <div class="explain-section">
+          <img src="tutsimage/level4explain.png" class="explain-image" alt="Level 4 Explanation" onclick="playTapAndShowModal(this.src)">
+        </div>
+        <div class="pic-section">
+          <img src="tutsimage/level4pic.jpg" class="pic-image" alt="Level 4 Picture" onclick="playTapAndShowModal(this.src)">
+        </div>
+      </div>
+    </div>
+
+    <!-- Level 5 Tutorial -->
+    <div id="level5-tutorial" class="level-tutorial">
+      <img id="tutorial-bg-5" src="tutsimage/level5tutsbg.jpg" alt="Level 5 Tutorial Background" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1;">
+      <div class="tutorial-layout">
+        <div class="explain-section">
+          <img src="tutsimage/level5explain.png" class="explain-image" alt="Level 5 Explanation" onclick="playTapAndShowModal(this.src)">
+        </div>
+        <div class="pic-section">
+          <img src="tutsimage/level5pic.jpg" class="pic-image" alt="Level 5 Picture" onclick="playTapAndShowModal(this.src)">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="modalOverlay" onclick="closeModal()">
+    <img class="modal-image" id="modalImage" src="" alt="Enlarged Image">
+  </div>
+
+  <!-- Tutorial Background Music -->
+  <audio id="tutorial-bgm" src="questiontoartistmusic/qtoamusic.m4a" preload="auto" loop></audio>
+
+  <script>
+    // Initialize tutorial page with intro video
+    document.addEventListener('DOMContentLoaded', function() {
+      const introVideo = document.getElementById('tutsintro-video');
+      const introScreen = document.getElementById('intro-video-screen');
+      const tutorialBgm = document.getElementById('tutorial-bgm');
+      
+      // Set tutorial background music volume
+      if (tutorialBgm) {
+        const storedVolume = parseInt(localStorage.getItem("musicVolume") || "70", 10);
+        tutorialBgm.volume = (isNaN(storedVolume) ? 70 : storedVolume) / 100;
+      }
+      
+      // Set video volume to full
+      if (introVideo) {
+        introVideo.volume = 1.0;
+        
+        // Handle video play errors
+        introVideo.addEventListener('error', function() {
+          console.warn('Intro video failed to load, showing tutorial content directly');
+          showTutorialContent();
+          startTutorialMusic();
+        });
+      }
+    });
+
+    function startTutorialMusic() {
+      const tutorialBgm = document.getElementById('tutorial-bgm');
+      if (tutorialBgm) {
+        tutorialBgm.currentTime = 0;
+        tutorialBgm.play().catch(err => console.warn("Tutorial BGM play blocked:", err));
+      }
+    }
+
+    function stopTutorialMusic() {
+      const tutorialBgm = document.getElementById('tutorial-bgm');
+      if (tutorialBgm) {
+        tutorialBgm.pause();
+        tutorialBgm.currentTime = 0;
+      }
+    }
+
+    function showTutorialContent() {
+      const introScreen = document.getElementById('intro-video-screen');
+      if (introScreen) {
+        introScreen.style.display = 'none';
+      }
+    }
+
+    function skipIntro() {
+      const introVideo = document.getElementById('tutsintro-video');
+      if (introVideo) {
+        introVideo.pause();
+      }
+      
+      // Play tap button sound
+      const tapSound = new Audio('recommendations/tapbutton.mp3');
+      tapSound.volume = 0.6;
+      tapSound.play().catch(err => console.warn("Tap button sound play blocked:", err));
+      
+      showTutorialContent();
+      startTutorialMusic();
+    }
+
+    function handleCloseButton() {
+      // Play tap button sound
+      const tapSound = new Audio('recommendations/tapbutton.mp3');
+      tapSound.volume = 1.0; // Maximum volume
+      console.log("X button clicked - attempting to play sound...");
+      tapSound.play().then(() => {
+        console.log("X button sound played successfully");
+      }).catch(err => {
+        console.warn("X button sound play blocked:", err);
+      });
+      
+      setTimeout(() => {
+        // Check if we're in a level tutorial or on book selection
+        const activeTutorial = document.querySelector('.level-tutorial.active');
+        const bookSelection = document.getElementById('book-selection');
+        
+        if (activeTutorial) {
+          // We're inside a level tutorial, return to book selection
+          console.log("Returning to book selection");
+          activeTutorial.classList.remove('active');
+          bookSelection.style.display = 'block';
+        } else if (bookSelection.style.display !== 'none') {
+          // We're on book selection, go to lobby (index.html)
+          console.log("Going to lobby (index.html)");
+          stopTutorialMusic();
+          setTimeout(() => {
+            window.location.href = 'index.html';
+          }, 100);
+        }
+      }, 100);
+    }
+
+    function handleTutsDoneClick() {
+      // Play tap button sound
+      const tapSound = new Audio('recommendations/tapbutton.mp3');
+      tapSound.volume = 0.6;
+      tapSound.play().catch(err => console.warn("Tap button sound play blocked:", err));
+      
+      // Navigate to index after a short delay
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 100);
+    }
+
+    function playTapAndShowLevel(levelNumber) {
+      // Play tap button sound
+      const tapSound = new Audio('recommendations/tapbutton.mp3');
+      tapSound.volume = 0.6;
+      tapSound.play().catch(err => console.warn("Tap button sound play blocked:", err));
+      
+      // Hide book selection and show selected level tutorial after a short delay
+      setTimeout(() => {
+        document.getElementById('book-selection').style.display = 'none';
+        
+        // Hide all level tutorials
+        for (let i = 1; i <= 5; i++) {
+          document.getElementById(`level${i}-tutorial`).classList.remove('active');
+        }
+        
+        // Show selected level tutorial
+        document.getElementById(`level${levelNumber}-tutorial`).classList.add('active');
+      }, 100);
+    }
+
+    function showModal(imageSrc) {
+      const modal = document.getElementById('modalOverlay');
+      const modalImage = document.getElementById('modalImage');
+      modalImage.src = imageSrc;
+      modal.classList.add('active');
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('modalOverlay');
+      modal.classList.remove('active');
+    }
+
+    function playTapAndShowModal(imageSrc) {
+      // Play tap button sound
+      const tapSound = new Audio('recommendations/tapbutton.mp3');
+      tapSound.volume = 0.6;
+      tapSound.play().catch(err => console.warn("Tap button sound play blocked:", err));
+      
+      // Show modal after a short delay
+      setTimeout(() => {
+        showModal(imageSrc);
+      }, 100);
+    }
+
+    function playTapAndGoToIndex() {
+      // Play tap button sound
+      const tapSound = new Audio('recommendations/tapbutton.mp3');
+      tapSound.volume = 0.6;
+      tapSound.play().catch(err => console.warn("Tap button sound play blocked:", err));
+      
+      // Navigate to index after a short delay
+      setTimeout(() => {
+        window.location.href = 'index.html';
+      }, 100);
+    }
+
+    // Add keyboard support for closing modals and returning to book selection
+    document.addEventListener('keydown', function(event) {
+      if (event.key === 'Escape') {
+        const modal = document.getElementById('modalOverlay');
+        if (modal.classList.contains('active')) {
+          closeModal();
+        } else {
+          // Return to book selection if not in modal
+          const activeTutorial = document.querySelector('.level-tutorial.active');
+          if (activeTutorial) {
+            activeTutorial.classList.remove('active');
+            document.getElementById('book-selection').style.display = 'block';
+          }
+        }
+      }
+    });
+  </script>
+</body>
+</html>

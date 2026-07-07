@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artist Description Mapping - All 75 Artists</title>
+    <style>
+        body {
+            font-family: 'Comic Sans MS', sans-serif;
+            margin: 20px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: white;
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(30, 30, 50, 0.9);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 0 30px rgba(255, 77, 166, 0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            font-size: 2.5rem;
+            margin-bottom: 30px;
+            background: linear-gradient(90deg, #ff4da6, #00bfff, #ff4da6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .summary {
+            background: rgba(0, 191, 255, 0.1);
+            border: 2px solid #00bfff;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .level-section {
+            margin-bottom: 40px;
+            border: 2px solid rgba(255, 77, 166, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            background: rgba(255, 77, 166, 0.05);
+        }
+        
+        .level-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #ff4da6;
+            text-shadow: 0 0 10px rgba(255, 77, 166, 0.5);
+        }
+        
+        .artist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        
+        .artist-item {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 15px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .artist-item:hover {
+            background: rgba(0, 191, 255, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 191, 255, 0.3);
+        }
+        
+        .artist-pic {
+            width: 60px;
+            height: 60px;
+            border-radius: 8px;
+            object-fit: cover;
+            border: 2px solid #ff4da6;
+            flex-shrink: 0;
+        }
+        
+        .artist-info {
+            flex: 1;
+        }
+        
+        .artist-name {
+            font-weight: bold;
+            font-size: 1.1rem;
+            color: #00bfff;
+            margin-bottom: 5px;
+        }
+        
+        .artist-desc {
+            font-family: monospace;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 8px 12px;
+            border-radius: 5px;
+            color: #ff4da6;
+            word-break: break-all;
+            font-size: 0.9rem;
+        }
+        
+        .desc-preview {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 8px;
+        }
+        
+        .desc-pic {
+            width: 40px;
+            height: 40px;
+            border-radius: 5px;
+            object-fit: cover;
+            border: 1px solid #00bfff;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .desc-pic:hover {
+            transform: scale(1.1);
+            border-color: #ff4da6;
+            box-shadow: 0 0 10px rgba(255, 77, 166, 0.5);
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            text-align: center;
+        }
+        
+        .stat-item {
+            background: rgba(255, 77, 166, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            min-width: 120px;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #ff4da6;
+        }
+        
+        .stat-label {
+            font-size: 0.9rem;
+            color: #00bfff;
+        }
+        
+        .search-box {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .search-box input {
+            padding: 10px 20px;
+            font-size: 16px;
+            border: 2px solid #00bfff;
+            border-radius: 25px;
+            background: rgba(0, 0, 0, 0.3);
+            color: white;
+            width: 300px;
+            outline: none;
+        }
+        
+        .search-box input:focus {
+            border-color: #ff4da6;
+            box-shadow: 0 0 15px rgba(255, 77, 166, 0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 Artist Description Mapping - All 75 Artists 🎵</h1>
+        
+        <div class="summary">
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number">75</div>
+                    <div class="stat-label">Total Artists</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">75</div>
+                    <div class="stat-label">Description Files</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number">5</div>
+                    <div class="stat-label">Levels</div>
+                </div>
+            </div>
+            <p><strong>Format:</strong> artistdesc/[description].jpg</p>
+            <p><strong>Usage:</strong> Click artist image in selection → shows description popup</p>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search artists by name or description..." onkeyup="searchArtists()">
+        </div>
+
+        <div id="artistContainer"></div>
+    </div>
+
+    <script>
+        // Artist Description Mapping - All 75 Artists with Images
+        const artistDescriptionMapping = {
+            // LEVEL 1 - Hip-Hop (EASY)
+            "travisscott": { desc: "travisdesc", image: "level1artists/EASY/travisscott.jpg" },
+            "brentfaiyaz": { desc: "brentdesc", image: "level1artists/EASY/brentfaiyaz.jpg" },
+            "4ofspades": { desc: "4desc", image: "level1artists/EASY/4ofspades.jpg" },
+            "blackpink": { desc: "blackdesc", image: "level1artists/EASY/blackpink.jpg" },
+            "clairo": { desc: "clairodesk", image: "level1artists/EASY/clairo.jpg" },
+            
+            // LEVEL 1 - Hip-Hop (NORMAL)
+            "bini": { desc: "binidesc", image: "level1artists/NORMAL/bini.jpg" },
+            "neyo": { desc: "neyodesc", image: "level1artists/NORMAL/neyo.jpg" },
+            "linkin": { desc: "linkindesc", image: "level1artists/NORMAL/linkin.jpg" },
+            "shanti": { desc: "shantidesc", image: "level1artists/NORMAL/shanti.jpg" },
+            "theridleys": { desc: "ridleysdesc", image: "level1artists/NORMAL/theridleys.jpg" },
+            
+            // LEVEL 1 - Hip-Hop (HARD)
+            "girlinred": { desc: "girldesc", image: "level1artists/HARD/girlinred.jpg" },
+            "itzy": { desc: "itzydesc", image: "level1artists/HARD/itzy.jpg" },
+            "liluzivert": { desc: "liluzidesc", image: "level1artists/HARD/liluzivert.jpg" },
+            "moiradelatorre": { desc: "moiradesc", image: "level1artists/HARD/moiradelatorre.jpg" },
+            "thekillers": { desc: "killersdesc", image: "level1artists/HARD/thekillers.jpg" },
+            
+            // LEVEL 2 - R&B (EASY)
+            "benben": { desc: "benbendesc", image: "level2artists/EASY/benben.jpg" },
+            "danielcaesar": { desc: "danieldesc", image: "level2artists/EASY/danielcaesar.jpg" },
+            "drake": { desc: "drakedesc", image: "level2artists/EASY/drake.jpg" },
+            "rexorange": { desc: "rexdesc", image: "level2artists/EASY/rexorange.jpg" },
+            "sb19": { desc: "sb19desc", image: "level2artists/EASY/sb19.jpg" },
+            
+            // LEVEL 2 - R&B (NORMAL)
+            "asaprocky": { desc: "asapdesc", image: "level2artists/NORMAL/asaprocky.jpg" },
+            "decavenue": { desc: "decavenuedesc", image: "level2artists/NORMAL/decavenue.jpg" },
+            "jcole": { desc: "jcoledesc", image: "level2artists/NORMAL/jcole.jpg" },
+            "mamamoo": { desc: "mamadesc", image: "level2artists/NORMAL/mamamoo.jpg" },
+            "phoebe": { desc: "phoebedesc", image: "level2artists/NORMAL/phoebe.jpg" },
+            
+            // LEVEL 2 - R&B (HARD)
+            "arctic": { desc: "arcdesc", image: "level2artists/HARD/arctic.jpg" },
+            "giveon": { desc: "giveondesc", image: "level2artists/HARD/giveon.jpg" },
+            "nirvana": { desc: "nirvanadesc", image: "level2artists/HARD/nirvana.jpg" },
+            "postmalone": { desc: "postdesc", image: "level2artists/HARD/postmalone.jpg" },
+            "redvelvet": { desc: "reddesc", image: "level2artists/HARD/redvelvet.jpg" },
+            
+            // LEVEL 3 - Rock (EASY)
+            "alamat": { desc: "alamatdesc", image: "level3artists/EASY/alamat.jpg" },
+            "cas": { desc: "casdesc", image: "level3artists/EASY/cas.jpg" },
+            "doja": { desc: "dojadesc", image: "level3artists/EASY/doja.jpg" },
+            "parokya": { desc: "edgardesc", image: "level3artists/EASY/parokya.jpg" },
+            "partynextdoor": { desc: "partydesc", image: "level3artists/EASY/partynextdoor.jpg" },
+            
+            // LEVEL 3 - Rock (NORMAL)
+            "aljames": { desc: "jamesdesc", image: "level3artists/NORMAL/aljames.jpg" },
+            "ateez": { desc: "ateezdesc", image: "level3artists/NORMAL/ateez.jpg" },
+            "niki": { desc: "nikidesc", image: "level3artists/NORMAL/niki.jpg" },
+            "udd": { desc: "dharmadesc", image: "level3artists/NORMAL/udd.jpg" },
+            "unique": { desc: "uniquedesc", image: "level3artists/NORMAL/unique.jpg" },
+            
+            // LEVEL 3 - Rock (HARD)
+            "eraserheads": { desc: "eraserdesc", image: "level3artists/HARD/eraserheads.jpg" },
+            "hev": { desc: "hevdesc", image: "level3artists/HARD/hev.jpg" },
+            "iu": { desc: "iudesc", image: "level3artists/HARD/iu.jpg" },
+            "joji": { desc: "jojidesc", image: "level3artists/HARD/joji.jpg" },
+            "theweeknd": { desc: "weeknddesc", image: "level3artists/HARD/theweeknd.jpg" },
+            
+            // LEVEL 4 - K-Pop (EASY)
+            "carla": { desc: "radiodesc", image: "level4artists/EASY/carla.jpg" },
+            "her": { desc: "herdesc", image: "level4artists/EASY/her.jpg" },
+            "kamikazee": { desc: "kamikazeedesc", image: "level4artists/EASY/kamikazee.jpg" },
+            "lilwayne": { desc: "lilwaynedesc", image: "level4artists/EASY/lilwayne.jpg" },
+            "txt": { desc: "txtdesc", image: "level4artists/EASY/txt.jpg" },
+            
+            // LEVEL 4 - K-Pop (NORMAL)
+            "cupofjoe": { desc: "cupdesc", image: "level4artists/NORMAL/cupofjoe.jpg" },
+            "denise": { desc: "juliadesc", image: "level4artists/NORMAL/denise.jpg" },
+            "enhypen": { desc: "enhypendesc", image: "level4artists/NORMAL/enhypen.jpg" },
+            "tyler": { desc: "tylerdesc", image: "level4artists/NORMAL/tyler.jpg" },
+            "zild": { desc: "zilddesc", image: "level4artists/NORMAL/zild.jpg" },
+            
+            // LEVEL 4 - K-Pop (HARD)
+            "bgyo": { desc: "bgyodesc", image: "level4artists/HARD/bgyo.jpg" },
+            "bryson": { desc: "brysondesc", image: "level4artists/HARD/bryson.png" },
+            "khelani": { desc: "kehlanidesc", image: "level4artists/HARD/khelani.jpg" },
+            "the1975": { desc: "1975desc", image: "level4artists/HARD/the1975.jpg" },
+            "thescript": { desc: "scriptdesc", image: "level4artists/HARD/thescript.jpg" },
+            
+            // LEVEL 5 - Indie (EASY)
+            "adie": { desc: "adiedesc", image: "level5artists/EASY/adie.jpg" },
+            "loonie": { desc: "looniedesc", image: "level5artists/EASY/loonie.jpg" },
+            "mac": { desc: "macdesc", image: "level5artists/EASY/mac.jpg" },
+            "newjeans": { desc: "jeansdesc", image: "level5artists/EASY/newjeans.jpg" },
+            "paramore": { desc: "paramoredesc", image: "level5artists/EASY/paramore.jpg" },
+            
+            // LEVEL 5 - Indie (NORMAL)
+            "frank": { desc: "frankdesc", image: "level5artists/NORMAL/frank.jpg" },
+            "gloc9": { desc: "glocdesc", image: "level5artists/NORMAL/gloc9.jpg" },
+            "hatchie": { desc: "hatchiedesc", image: "level5artists/NORMAL/hatchie.jpg" },
+            "imagine": { desc: "imaginedesc", image: "level5artists/NORMAL/imagine.jpg" },
+            "straykids": { desc: "straydesc", image: "level5artists/NORMAL/straykids.jpg" },
+            
+            // LEVEL 5 - Indie (HARD)
+            "kiyo": { desc: "kiyodesc", image: "level5artists/HARD/kiyo.jpg" },
+            "metallica": { desc: "metaldesc", image: "level5artists/HARD/metallica.jpg" },
+            "muse": { desc: "cortisdesc", image: "level5artists/HARD/muse.png" },
+            "sugar": { desc: "sugardesc", image: "level5artists/HARD/sugar.jpg" },
+            "sunkissed": { desc: "loladesc", image: "level5artists/HARD/sunkissed.jpg" }
+        };
+
+        // Level information for grouping
+        const levelInfo = {
+            1: { name: "Hip-Hop", focus: "Beat" },
+            2: { name: "R&B", focus: "Rhythm" },
+            3: { name: "Rock", focus: "Tempo" },
+            4: { name: "K-Pop", focus: "Melody" },
+            5: { name: "Indie", focus: "Timbre" }
+        };
+
+        function renderArtists() {
+            const container = document.getElementById('artistContainer');
+            container.innerHTML = '';
+            
+            // Group by level
+            const levels = {};
+            Object.keys(artistDescriptionMapping).forEach(artistKey => {
+                // Determine level based on artist (simplified grouping)
+                let level = 1;
+                if (['benben', 'danielcaesar', 'drake', 'rexorange', 'sb19', 'asaprocky', 'decavenue', 'jcole', 'mamamoo', 'phoebe', 'arctic', 'giveon', 'nirvana', 'postmalone', 'redvelvet'].includes(artistKey)) level = 2;
+                else if (['alamat', 'cas', 'doja', 'parokya', 'partynextdoor', 'aljames', 'ateez', 'niki', 'udd', 'unique', 'eraserheads', 'hev', 'iu', 'joji', 'theweeknd'].includes(artistKey)) level = 3;
+                else if (['carla', 'her', 'kamikazee', 'lilwayne', 'txt', 'cupofjoe', 'denise', 'enhypen', 'tyler', 'zild', 'bgyo', 'bryson', 'khelani', 'the1975', 'thescript'].includes(artistKey)) level = 4;
+                else if (['adie', 'loonie', 'mac', 'newjeans', 'paramore', 'frank', 'gloc9', 'hatchie', 'imagine', 'straykids', 'kiyo', 'metallica', 'muse', 'sugar', 'sunkissed'].includes(artistKey)) level = 5;
+                
+                if (!levels[level]) levels[level] = [];
+                levels[level].push({ key: artistKey, data: artistDescriptionMapping[artistKey] });
+            });
+            
+            // Render by level
+            for (let level = 1; level <= 5; level++) {
+                if (!levels[level]) continue;
+                
+                const levelSection = document.createElement('div');
+                levelSection.className = 'level-section';
+                levelSection.dataset.level = level;
+                
+                levelSection.innerHTML = `
+                    <div class="level-title">Level ${level} - ${levelInfo[level].name} (${levelInfo[level].focus})</div>
+                    <div class="artist-grid"></div>
+                `;
+                
+                const grid = levelSection.querySelector('.artist-grid');
+                levels[level].forEach(artist => {
+                    const artistItem = document.createElement('div');
+                    artistItem.className = 'artist-item';
+                    artistItem.dataset.artist = artist.key;
+                    artistItem.dataset.desc = artist.data.desc;
+                    
+                    artistItem.innerHTML = `
+                        <img src="${artist.data.image}" alt="${artist.key}" class="artist-pic" 
+                             onerror="this.src='placeholder.png'; console.error('Failed to load artist image:', '${artist.data.image}');">
+                        <div class="artist-info">
+                            <div class="artist-name">${artist.key}</div>
+                            <div class="artist-desc">${artist.data.desc}.jpg</div>
+                            <div class="desc-preview">
+                                <img src="artistdesc/${artist.data.desc}.jpg" alt="${artist.data.desc}" class="desc-pic"
+                                     onerror="this.src='placeholder.png'; console.error('Failed to load description image:', 'artistdesc/${artist.data.desc}.jpg');"
+                                     onclick="window.open('artistdesc/${artist.data.desc}.jpg', '_blank')" title="Click to view full size">
+                            </div>
+                        </div>
+                    `;
+                    
+                    grid.appendChild(artistItem);
+                });
+                
+                container.appendChild(levelSection);
+            }
+        }
+
+        function searchArtists() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const allItems = document.querySelectorAll('.artist-item');
+            const allSections = document.querySelectorAll('.level-section');
+            
+            // Show all sections initially
+            allSections.forEach(section => section.style.display = '');
+            
+            if (searchTerm === '') {
+                allItems.forEach(item => item.style.display = '');
+                return;
+            }
+            
+            // Filter items
+            allItems.forEach(item => {
+                const artistName = item.dataset.artist.toLowerCase();
+                const descFile = item.dataset.desc.toLowerCase();
+                
+                if (artistName.includes(searchTerm) || descFile.includes(searchTerm)) {
+                    item.style.display = '';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+            
+            // Hide empty sections
+            allSections.forEach(section => {
+                const visibleItems = section.querySelectorAll('.artist-item:not([style*="display: none"])');
+                if (visibleItems.length === 0) {
+                    section.style.display = 'none';
+                }
+            });
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', renderArtists);
+    </script>
+</body>
+</html>

@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Game</title>
+
+  <!-- Connect CSS -->
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+  <!-- ✅ Intro Screen -->
+  <div id="intro-screen">
+    <img src="images/firstpagebg.png" alt="Intro" />
+    <img src="images/credits.png" alt="Credits" class="credits-button" />
+    <div id="button-container">
+      <img src="images/start-removebg-preview.png" alt="Start" class="menu-button" id="start-btn" />
+      <img src="images/tutorial-removebg-preview.png" alt="Tutorial" class="menu-button" id="tutorial-btn" />
+      <img src="images/settings-removebg-preview.png" alt="Settings" class="menu-button" id="settings-btn" />
+    </div>
+  </div>
+
+  <!-- ✅ Character Selection Screen -->
+  <div id="character-select-screen">
+    <video src="videos/pickingofcharacter.mp4" alt="Character Select" class="charac-bg" autoplay loop muted playsinline></video>
+
+    <div id="avatar-container">
+      <img src="images/boy.jpg" alt="Avatar 1" class="avatar" id="avatar1" />
+      <img src="images/girl.jpg" alt="Avatar 2" class="avatar" id="avatar2" />
+    </div>
+
+    <!-- 🎵 Neon Stage Name Popup -->
+<div id="name-popup" class="hidden">
+  <div class="popup-content neon-popup">
+    <h2>Enter your character's name</h2>
+    <input
+      type="text"
+      id="name-input"
+      placeholder="Type your name here..."
+      autocomplete="off"
+      autocorrect="off"
+      autocapitalize="off"
+      spellcheck="false"
+    />
+    <button id="name-confirm-btn">Confirm</button>
+  </div>
+</div>
+
+
+
+    <img src="images/confirm-removebg-preview.png" alt="Confirm" id="confirm-btn" />
+  </div>
+
+  <!-- ✅ Show Level Screen -->
+  <div id="show-level-screen" style="display: none;">
+    <video autoplay muted loop class="show-level-bg">
+      <source src="tutsvideos/showlevelbg.mp4" type="video/mp4">
+    </video>
+    <img src="lastdesigns/showlevelbutton.png" alt="Show Level Button" class="show-level-button" id="show-level-btn" />
+  </div>
+
+  <!-- Settings Popup -->
+  <div id="settings-overlay"></div>
+  <div id="settings-popup">
+    <div class="settings-content">
+      <img class="settings-bg" src="images/settings.png" alt="Settings Popup" />
+      <img id="settings-x-btn" src="tutsimage/xbutt.png" alt="Close Settings">
+      <div class="sliders">
+        <div class="slider-container">
+          <input type="range" id="soundRange" min="0" max="100" value="70">
+        </div>
+        <div class="slider-container">
+          <input type="range" id="musicRange" min="0" max="100" value="70">
+        </div>
+        <div class="slider-container">
+          <input type="range" id="brightnessRange" min="0" max="100" value="50">
+        </div>
+      </div>
+      <img id="settings-exit-btn" src="artistresult/exitoutputbut.png" alt="Exit">
+    </div>
+  </div>
+
+  <!-- Level 1 Title Screen -->
+  <!-- ✅ Level 1 Title Screen -->
+  <div id="level-title-screen-level1" style="display: none;">
+    <div class="level-title-content">
+      <h1>LEVEL 1: BEAT</h1>
+      <p>Master the pattern, feel the beat!</p>
+    </div>
+  </div>
+
+  <!-- ✅ Level 1 Difficulty Selection Screen -->
+  <div id="difficulty-screen-level1" style="display: none;">
+    <img src="images/leveldifficulties.jpg" alt="Difficulty Background" class="difficulty-bg" />
+    
+    <div class="difficulty-buttons">
+      <img src="images/easydiff.png" alt="Easy" class="diff-btn" data-difficulty="easy" />
+      <img src="images/normaldiff.png" alt="Normal" class="diff-btn" data-difficulty="normal" />
+      <img src="images/harddiff.png" alt="Hard" class="diff-btn" data-difficulty="hard" />
+    </div>
+  </div>
+
+
+  <!-- ✅ Connect JS -->
+  <script src="script.js"></script>
+
+
+</body>
+</html>

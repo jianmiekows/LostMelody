@@ -1,0 +1,1935 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Level 2</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body, html {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Comic Sans MS', sans-serif;
+        }
+
+        #level2-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: -1;
+        }
+
+        #game-container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* Level 2 Rhythm Picture Animation */
+        .picture {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 350px;
+            height: auto;
+            opacity: 0;
+            transform: translate(calc(50vw - 50%), calc(50vh - 50%)) scale(0.5);
+            transition: transform 1.5s cubic-bezier(0.65, 0, 0.35, 1),
+                        opacity 0.8s ease;
+            z-index: 500;
+        }
+
+        /* Step 1: zoom in while staying centered */
+        .picture.show {
+            opacity: 1;
+            transform: translate(calc(50vw - 50%), calc(50vh - 50%)) scale(3);
+        }
+
+        /* Step 2: move smoothly to top-left */
+        .picture.move {
+            opacity: 1;
+            transform: translate(0, 0) scale(1);
+        }
+
+        /* Hearts Indicator */
+        #hearts-indicator {
+            position: fixed;
+            top: 15px;
+            right: 15px;
+            display: flex;
+            gap: 10px;
+            z-index: 1200;
+            font-size: 40px;
+        }
+
+        #hearts-indicator .heart {
+            transition: all 0.3s ease;
+        }
+
+        /* Settings Icon */
+        #level2-settings-icon {
+            position: fixed;
+            top: 75px;
+            right: 10px;
+            font-size: 50px;
+            cursor: pointer;
+            z-index: 600;
+            transition: opacity 2.8s ease, transform 0.3s ease, filter 0.3s ease;
+            opacity: 0;
+            user-select: none;
+        }
+
+        #level2-settings-icon.show {
+            opacity: 1;
+        }
+
+        #level2-settings-icon:hover {
+            transform: scale(1.2) rotate(90deg);
+            filter: drop-shadow(0 0 10px rgba(255, 255, 255, 0.8));
+        }
+
+        /* Difficulty Display Under Level 2 Title */
+        #difficulty-display {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            z-index: 600;
+            opacity: 0;
+            transition: opacity 2s ease-in-out;
+        }
+
+        #difficulty-display.show {
+            opacity: 1;
+        }
+
+        #difficulty-display img {
+            width: 120px;
+            height: auto;
+            filter: drop-shadow(0 0 10px rgba(255, 77, 166, 0.5));
+        }
+
+        /* Settings Overlay */
+        #settings-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: transparent;
+            display: none;
+            z-index: 999;
+        }
+
+        #settings-overlay.show {
+            display: block;
+        }
+
+        /* Settings Popup */
+        #settings-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -60%) scale(0.7);
+            background: transparent;
+            padding: 0;
+            border-radius: 10px;
+            z-index: 1000;
+            opacity: 0;
+            pointer-events: none;
+            width: 600px;
+            max-width: 95vw;
+            transition: opacity 0.4s ease-out, transform 0.4s ease-out;
+            display: block;
+        }
+
+        #settings-popup.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+            pointer-events: auto;
+        }
+
+        .settings-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+        }
+
+        .settings-bg {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        /* X Button for Settings */
+        #settings-x-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            transition: transform 0.3s ease, filter 0.3s ease;
+            z-index: 30;
+            pointer-events: auto;
+        }
+
+        #settings-x-btn:hover {
+            transform: scale(1.2);
+            filter: drop-shadow(0 0 10px rgba(255, 0, 0, 0.8));
+        }
+
+        /* Exit Button in Settings */
+        #settings-exit-btn {
+            position: absolute;
+            bottom: -30px;
+            left: 52%;
+            transform: translateX(-50%);
+            width: 160px;
+            height: auto;
+            cursor: pointer;
+            transition: transform 0.3s ease, filter 0.3s ease;
+            z-index: 20;
+            pointer-events: auto;
+        }
+
+        #settings-exit-btn:hover {
+            transform: translateX(-50%) scale(1.1);
+            filter: drop-shadow(0 0 15px rgba(255, 0, 0, 0.8));
+        }
+
+        /* Sliders */
+        .sliders {
+            position: absolute;
+            top: 61%;
+            left: 68%;
+            transform: translate(-50%, -50%);
+            width: 70%;
+            display: flex;
+            flex-direction: column;
+            gap: 67px;
+            text-align: left;
+            font-family: "Comic Sans MS", sans-serif;
+            color: #3b1b00;
+            font-weight: bold;
+            font-size: 1.2rem;
+            z-index: 10;
+        }
+
+        .sliders label {
+            margin-bottom: 5px;
+            text-shadow: 1px 1px #fff8e1;
+        }
+
+        .sliders input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 80%;
+            height: 16px;
+            background: linear-gradient(to right, #ff4da6 50%, #b0b0b0 50%);
+            border-radius: 8px;
+            outline: none;
+            cursor: pointer;
+            transition: background 0.2s ease;
+        }
+
+        .sliders input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #ff4da6;
+            border: 2px solid white;
+            box-shadow: 0 0 5px rgba(0,0,0,0.4);
+            cursor: pointer;
+        }
+
+        .sliders input[type="range"]::-moz-range-thumb {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #ff4da6;
+            border: 2px solid white;
+            cursor: pointer;
+        }
+
+        /* Player Character (Paddle) */
+        #player-character {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: auto;
+            z-index: 400;
+            transition: left 0.05s linear;
+        }
+
+        /* Countdown */
+        #countdown {
+            position: fixed;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: "Comic Sans MS", sans-serif;
+            font-size: 4rem;
+            color: #fff;
+            text-shadow: 0 0 20px #00bfff, 0 0 40px #ff4da6;
+            z-index: 500;
+            opacity: 0;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+            pointer-events: none;
+        }
+
+        /* Falling Balls */
+        .ball {
+            position: fixed;
+            width: 80px;
+            height: 80px;
+            z-index: 500;
+            pointer-events: none;
+        }
+
+        /* Level Title Screen - Level 2 */
+        #level-title-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(5px);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 6000;
+            opacity: 1;
+            transition: opacity 1s ease;
+            pointer-events: none;
+        }
+
+        #level-title-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .level-title-content {
+            text-align: center;
+            animation: titleScaleUpDown 2s ease-in-out forwards;
+        }
+
+        @keyframes titleScaleUpDown {
+            0% {
+                opacity: 0;
+                transform: scale(0.3);
+            }
+            40% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+            60% {
+                opacity: 1;
+                transform: scale(1.2);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .level-title-content h1 {
+            font-family: "Comic Sans MS", sans-serif;
+            font-size: 5rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, #ff4da6, #00bfff, #ff4da6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            background-size: 200% auto;
+            margin-bottom: 20px;
+            filter: drop-shadow(0 0 30px #00bfff) drop-shadow(0 0 20px #ff4da6);
+            animation: titleShimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes titleShimmer {
+            0% {
+                background-position: 0% center;
+                filter: drop-shadow(0 0 30px #00bfff) drop-shadow(0 0 20px #ff4da6);
+            }
+            50% {
+                background-position: 100% center;
+                filter: drop-shadow(0 0 50px #00bfff) drop-shadow(0 0 40px #ff4da6);
+            }
+            100% {
+                background-position: 0% center;
+                filter: drop-shadow(0 0 30px #00bfff) drop-shadow(0 0 20px #ff4da6);
+            }
+        }
+
+        .level-title-content p {
+            font-family: "Comic Sans MS", sans-serif;
+            font-size: 2rem;
+            color: #fff;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+            margin-top: 10px;
+            opacity: 0;
+            animation: subtitleFadeIn 1s ease-in forwards 0.8s;
+        }
+
+        @keyframes subtitleFadeIn {
+            to {
+                opacity: 1;
+            }
+        }
+
+        /* Difficulty Selection Screen - Level 2 */
+        #difficulty-screen-level2 {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 5000;
+            pointer-events: none;
+        }
+
+        .difficulty-bg {
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            position: absolute;
+            top: 0;
+            left: 0;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .difficulty-buttons {
+            position: absolute;
+            top: 54%;
+            left: 53%;
+            transform: translate(-50%, -50%);
+            display: flex;
+            flex-direction: column;   /* vertical stack like level 4 */
+            gap: 30px;
+            align-items: center;
+            z-index: 5002;
+            pointer-events: auto;
+        }
+
+        /* Buttons styled to match Level 4 difficulty emojis */
+        .diff-btn {
+            width: auto;
+            height: 60px;             /* emoji-like height */
+            object-fit: contain;      /* avoid distortion */
+            cursor: pointer;
+            transition: transform 0.2s ease, filter 0.2s ease;
+            pointer-events: auto !important;
+            filter: drop-shadow(0 0 10px rgba(255, 77, 166, 0.3));
+            position: relative;
+            z-index: 5010;
+        }
+
+        .diff-btn:hover {
+            transform: scale(1.3);    /* same hover zoom as level 4 */
+            filter: brightness(1.5);
+            box-shadow: 0 0 10px rgba(255,255,255,0.6);
+        }
+
+        .diff-btn:active {
+            transform: scale(1.15);
+        }
+
+        /* Retry Button */
+        #retry-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0);
+            backdrop-filter: blur(0px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 9000;
+            opacity: 0;
+            transition: opacity 0.6s ease, backdrop-filter 0.6s ease, background 0.6s ease;
+        }
+
+        #retry-popup.show {
+            display: flex;
+            opacity: 1;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(10px);
+        }
+
+        .retry-content {
+            background: linear-gradient(135deg, rgba(30, 30, 50, 0.95) 0%, rgba(20, 20, 40, 0.98) 100%);
+            padding: 60px 80px;
+            border-radius: 30px;
+            text-align: center;
+            border: 4px solid;
+            border-image: linear-gradient(45deg, #ff4da6, #00bfff, #ff4da6) 1;
+            box-shadow: 0 0 60px rgba(255, 77, 166, 0.6), 0 0 100px rgba(0, 191, 255, 0.4);
+            transform: scale(0.5) translateY(-50px);
+            opacity: 0;
+            transition: all 0.7s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        #retry-popup.show .retry-content {
+            transform: scale(1) translateY(0);
+            opacity: 1;
+        }
+
+        .retry-content h2 {
+            font-family: "Comic Sans MS", sans-serif;
+            font-size: 3rem;
+            color: #fff;
+            margin-bottom: 30px;
+            background: linear-gradient(90deg, #ff4da6, #00bfff, #ff4da6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        #retry-btn {
+            background: linear-gradient(135deg, #ff4da6 0%, #00bfff 50%, #ff4da6 100%);
+            background-size: 200% 200%;
+            border: none;
+            padding: 18px 50px;
+            border-radius: 50px;
+            color: #fff;
+            font-size: 1.4rem;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 25px rgba(255, 77, 166, 0.6), 0 0 50px rgba(0, 191, 255, 0.4);
+            animation: buttonShift 4s ease infinite;
+        }
+
+        @keyframes buttonShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #retry-btn:hover {
+            transform: scale(1.08) translateY(-3px);
+            box-shadow: 0 0 40px rgba(255, 77, 166, 0.8), 0 0 80px rgba(0, 191, 255, 0.6);
+        }
+
+        /* Rhythm Mastered Popup */
+        #rhythm-mastered {
+            position: fixed;
+            top: 40%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            font-size: 3.5rem;
+            font-family: "Comic Sans MS", sans-serif;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 0 0 20px #ff4da6, 0 0 40px #00bfff;
+            border: none;
+            border-radius: 20px;
+            box-shadow: none;
+            opacity: 0;
+            z-index: 4000;
+            transition: all 0.6s ease-out;
+            pointer-events: none;
+            white-space: nowrap;
+            text-align: center;
+        }
+
+        #rhythm-mastered.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* Pre-Question Popup */
+        #pre-question-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%) scale(0.8);
+            font-size: 2.5rem;
+            font-family: "Comic Sans MS", sans-serif;
+            font-weight: bold;
+            color: #fff;
+            text-align: center;
+            text-shadow: 0 0 20px #ff4da6, 0 0 40px #00bfff;
+            background: rgba(0, 0, 0, 0.6);
+            padding: 25px 50px;
+            border-radius: 20px;
+            border: 3px solid #00bfff;
+            box-shadow: 0 0 25px #00bfff, 0 0 45px #ff4da6;
+            opacity: 0;
+            z-index: 4050;
+            transition: all 0.6s ease-out;
+            pointer-events: none;
+        }
+
+        #pre-question-popup.show {
+            opacity: 1;
+            transform: translate(-50%, -50%) scale(1);
+        }
+
+        /* Question Popup Styling */
+        .question-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0,0,0,0.75);
+            backdrop-filter: blur(6px);
+            z-index: 20000;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .question-popup.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .neon-popup {
+            background: rgba(30, 30, 40, 0.85);
+            border-radius: 25px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow:
+                0 0 20px rgba(255, 105, 180, 0.5),
+                0 0 40px rgba(0, 191, 255, 0.4);
+            padding: 45px 35px;
+            width: 400px;
+            text-align: center;
+            color: white;
+            animation: zoomIn 0.4s ease forwards;
+            pointer-events: auto;
+        }
+
+        @keyframes zoomIn {
+            from { transform: scale(0.8); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .neon-popup h2 {
+            font-family: "Poppins", "Comic Sans MS", sans-serif;
+            font-size: 1.6rem;
+            margin-bottom: 25px;
+            text-shadow:
+                0 0 10px #ff4da6,
+                0 0 20px #00bfff,
+                0 0 30px #ff4da6;
+            letter-spacing: 1px;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .option {
+            padding: 12px 25px;
+            border-radius: 20px;
+            background: rgba(255,255,255,0.1);
+            color: #fff;
+            font-size: 1.2rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.25s ease;
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+
+        .option:hover {
+            background: rgba(0,191,255,0.3);
+            box-shadow: 0 0 15px #00bfff, 0 0 25px #ff4da6;
+        }
+
+        .option.selected {
+            background: rgba(255,77,166,0.4);
+            border-color: #ff4da6;
+            box-shadow: 0 0 20px #ff4da6, 0 0 40px #00bfff;
+        }
+
+        .next-btn {
+            margin-top: 25px;
+            padding: 12px 40px;
+            border-radius: 30px;
+            border: none;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            background: linear-gradient(90deg, #ff4da6, #00bfff);
+            color: #fff;
+            text-transform: uppercase;
+            box-shadow: 0 0 15px rgba(255,105,180,0.6), 0 0 25px rgba(0,191,255,0.4);
+            transition: all 0.25s ease;
+        }
+
+        .next-btn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 25px #ff4da6, 0 0 45px #00bfff;
+        }
+
+        /* Artist Popup */
+        #artist-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0, 0, 0, 0);
+            backdrop-filter: blur(0px);
+            z-index: 18000;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.6s ease;
+        }
+
+        #artist-popup.show {
+            opacity: 1;
+            pointer-events: auto;
+            background: radial-gradient(circle at center, rgba(102, 126, 234, 0.3) 0%, rgba(0, 0, 0, 0.95) 100%);
+            backdrop-filter: blur(12px);
+            animation: popupGlow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes popupGlow {
+            0% { backdrop-filter: blur(12px) brightness(1); }
+            100% { backdrop-filter: blur(12px) brightness(1.1); }
+        }
+
+        .artist-popup-content {
+            background: linear-gradient(135deg, rgba(30, 30, 50, 0.95) 0%, rgba(20, 20, 40, 0.98) 100%);
+            border-radius: 40px;
+            border: 4px solid;
+            border-image: linear-gradient(45deg, #ff4da6, #00bfff, #ff4da6) 1;
+            box-shadow:
+                0 0 60px rgba(255, 77, 166, 0.7),
+                0 0 100px rgba(0, 191, 255, 0.5),
+                inset 0 0 80px rgba(102, 126, 234, 0.15);
+            padding: 60px 70px;
+            text-align: center;
+            transform: scale(0.3) rotateY(180deg);
+            opacity: 0;
+            transition: all 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            pointer-events: none;
+        }
+
+        #artist-popup.show .artist-popup-content {
+            transform: scale(1) rotateY(0deg);
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .artist-popup-content h2 {
+            font-family: "Comic Sans MS", sans-serif;
+            font-size: 3.5rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, #ff4da6, #00bfff, #ff4da6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 40px;
+            text-shadow: 0 0 40px rgba(255, 77, 166, 0.8);
+            filter: drop-shadow(0 0 20px #00bfff);
+            pointer-events: none;
+            animation: titlePulse 2s ease-in-out infinite;
+        }
+
+        @keyframes titlePulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        #artist-container {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 25px;
+            justify-content: center;
+            margin-bottom: 40px;
+            pointer-events: none;
+            z-index: 50;
+            max-width: 1200px;
+        }
+
+        .artist-card {
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            position: relative;
+            pointer-events: none;
+            z-index: 100;
+            transform-style: preserve-3d;
+        }
+
+        #artist-popup.show .artist-card {
+            pointer-events: auto !important;
+            cursor: pointer;
+            animation: cardFloat 3s ease-in-out infinite;
+        }
+
+        #artist-popup.show .artist-card:nth-child(1) { animation-delay: 0s; }
+        #artist-popup.show .artist-card:nth-child(2) { animation-delay: 0.2s; }
+        #artist-popup.show .artist-card:nth-child(3) { animation-delay: 0.4s; }
+        #artist-popup.show .artist-card:nth-child(4) { animation-delay: 0.6s; }
+        #artist-popup.show .artist-card:nth-child(5) { animation-delay: 0.8s; }
+
+        @keyframes cardFloat {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .artist-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 20px;
+            border: 4px solid transparent;
+            background: linear-gradient(#1a1a2e, #1a1a2e) padding-box,
+                        linear-gradient(45deg, #667eea, #764ba2) border-box;
+            transition: all 0.4s ease;
+            pointer-events: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            filter: brightness(0.9) saturate(1.2);
+        }
+
+        .artist-card p {
+            font-family: "Comic Sans MS", sans-serif;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #fff;
+            margin-top: 15px;
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.8), 0 0 20px rgba(102, 126, 234, 0.6);
+            pointer-events: none;
+            letter-spacing: 1px;
+        }
+
+        .artist-card:hover {
+            transform: translateY(-15px) scale(1.05);
+        }
+
+        .artist-card:hover img {
+            filter: brightness(1.2) saturate(1.5);
+            border: 4px solid transparent;
+            background: linear-gradient(#1a1a2e, #1a1a2e) padding-box,
+                        linear-gradient(45deg, #00bfff, #00ffff) border-box;
+            box-shadow:
+                0 0 30px #00bfff,
+                0 0 60px rgba(0, 191, 255, 0.6),
+                0 20px 40px rgba(0, 0, 0, 0.7);
+        }
+
+        .artist-card:hover p {
+            color: #00bfff;
+            text-shadow: 0 0 15px #00bfff, 0 0 30px rgba(0, 191, 255, 0.8);
+            transform: scale(1.1);
+        }
+
+        .artist-card.selected {
+            transform: translateY(-20px) scale(1.15) !important;
+            z-index: 200;
+            animation: selectedBounce 0.6s ease-in-out;
+        }
+
+        @keyframes selectedBounce {
+            0%, 100% { transform: translateY(-20px) scale(1.15); }
+            50% { transform: translateY(-25px) scale(1.2); }
+        }
+
+        .artist-card.selected img {
+            filter: brightness(1.3) saturate(1.8) !important;
+            border: 5px solid transparent !important;
+            background: linear-gradient(#1a1a2e, #1a1a2e) padding-box,
+                        linear-gradient(45deg, #ff4da6, #ff69b4, #ff4da6) border-box !important;
+            box-shadow:
+                0 0 40px #ff4da6,
+                0 0 80px rgba(255, 77, 166, 0.8),
+                0 25px 50px rgba(0, 0, 0, 0.8),
+                inset 0 0 30px rgba(255, 77, 166, 0.3) !important;
+            animation: selectedGlow 1.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes selectedGlow {
+            0% { box-shadow: 0 0 40px #ff4da6, 0 0 80px rgba(255, 77, 166, 0.8), 0 25px 50px rgba(0, 0, 0, 0.8); }
+            100% { box-shadow: 0 0 60px #ff4da6, 0 0 120px rgba(255, 77, 166, 1), 0 25px 50px rgba(0, 0, 0, 0.8); }
+        }
+
+        .artist-card.selected p {
+            color: #ff4da6 !important;
+            text-shadow: 0 0 20px #ff4da6, 0 0 40px rgba(255, 77, 166, 1) !important;
+            font-weight: bold;
+            transform: scale(1.2);
+            animation: textGlow 1s ease-in-out infinite alternate;
+        }
+
+        @keyframes textGlow {
+            0% { text-shadow: 0 0 20px #ff4da6, 0 0 40px rgba(255, 77, 166, 1); }
+            100% { text-shadow: 0 0 30px #ff4da6, 0 0 60px rgba(255, 77, 166, 1); }
+        }
+
+        #artist-confirm-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: 4px solid transparent;
+            background-clip: padding-box;
+            position: relative;
+            padding: 20px 70px;
+            border-radius: 50px;
+            color: #fff;
+            font-size: 1.5rem;
+            font-weight: bold;
+            cursor: not-allowed;
+            text-transform: uppercase;
+            transition: all 0.4s ease;
+            box-shadow: 0 0 20px rgba(102, 126, 234, 0.4);
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: 100;
+            letter-spacing: 2px;
+            filter: grayscale(100%);
+        }
+
+        #artist-popup.show #artist-confirm-btn:not([disabled]) {
+            cursor: pointer !important;
+            opacity: 1;
+            pointer-events: auto !important;
+            background: linear-gradient(135deg, #ff4da6 0%, #00bfff 50%, #ff4da6 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 3s ease infinite;
+            filter: grayscale(0%);
+            box-shadow:
+                0 0 30px rgba(255, 77, 166, 0.8),
+                0 0 60px rgba(0, 191, 255, 0.6),
+                0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        #artist-popup.show #artist-confirm-btn:not([disabled]):hover {
+            transform: scale(1.15) translateY(-5px);
+            box-shadow:
+                0 0 50px #ff4da6,
+                0 0 100px #00bfff,
+                0 15px 40px rgba(0, 0, 0, 0.7);
+            letter-spacing: 3px;
+        }
+
+        #artist-container,
+        #artist-confirm-btn {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: all 0.6s ease;
+        }
+
+        #artist-container.show,
+        #artist-confirm-btn.show {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Level Complete Popup */
+        #level-complete-popup {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at center, rgba(102, 126, 234, 0.25) 0%, rgba(0, 0, 0, 0.97) 100%);
+            backdrop-filter: blur(10px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 19000;
+        }
+
+        #level-complete-popup.show {
+            display: flex;
+        }
+
+        .level-complete-content {
+            background: linear-gradient(135deg, rgba(30, 30, 50, 0.95) 0%, rgba(20, 20, 40, 0.98) 100%);
+            padding: 70px 90px;
+            border-radius: 40px;
+            text-align: center;
+            box-shadow:
+                0 0 60px rgba(255, 77, 166, 0.6),
+                0 0 100px rgba(0, 191, 255, 0.4),
+                inset 0 0 60px rgba(102, 126, 234, 0.15);
+            animation: popInSmooth 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            border: 4px solid;
+            border-image: linear-gradient(45deg, #ff4da6, #00bfff, #ff4da6) 1;
+            pointer-events: auto;
+            position: relative;
+        }
+
+        @keyframes popInSmooth {
+            0% {
+                transform: scale(0.5) rotateY(90deg);
+                opacity: 0;
+            }
+            100% {
+                transform: scale(1) rotateY(0deg);
+                opacity: 1;
+            }
+        }
+
+        .complete-title {
+            font-family: "Comic Sans MS", sans-serif;
+            font-size: 4rem;
+            font-weight: bold;
+            margin: 0 0 25px 0;
+            position: relative;
+            z-index: 1;
+            letter-spacing: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .complete-title .gradient-text {
+            background: linear-gradient(90deg, #ff4da6, #00bfff, #ff4da6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            filter: drop-shadow(0 0 20px rgba(255, 77, 166, 0.8)) drop-shadow(0 0 30px rgba(0, 191, 255, 0.6));
+            animation: titleGlow 3s ease-in-out infinite;
+        }
+
+        .complete-title .emoji {
+            font-size: 4rem;
+            animation: emojiRotate 2s ease-in-out infinite;
+        }
+
+        @keyframes emojiRotate {
+            0%, 100% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-15deg) scale(1.1); }
+            75% { transform: rotate(15deg) scale(1.1); }
+        }
+
+        @keyframes titleGlow {
+            0%, 100% {
+                filter: drop-shadow(0 0 20px rgba(255, 77, 166, 0.8)) drop-shadow(0 0 30px rgba(0, 191, 255, 0.6));
+            }
+            50% {
+                filter: drop-shadow(0 0 30px rgba(255, 77, 166, 1)) drop-shadow(0 0 45px rgba(0, 191, 255, 0.8));
+            }
+        }
+
+        .complete-message {
+            font-family: "Comic Sans MS", sans-serif;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #fff;
+            margin: 0 0 45px 0;
+            text-shadow:
+                0 0 10px rgba(255, 255, 255, 0.8),
+                0 0 20px rgba(102, 126, 234, 0.6);
+            position: relative;
+            z-index: 1;
+            letter-spacing: 1px;
+        }
+
+        .next-level-btn {
+            background: linear-gradient(135deg, #ff4da6 0%, #00bfff 50%, #ff4da6 100%);
+            background-size: 200% 200%;
+            border: none;
+            padding: 18px 55px;
+            border-radius: 50px;
+            color: #fff;
+            font-size: 1.4rem;
+            font-weight: bold;
+            cursor: pointer !important;
+            text-transform: uppercase;
+            transition: all 0.3s ease;
+            box-shadow: 0 0 25px rgba(255, 77, 166, 0.6), 0 0 50px rgba(0, 191, 255, 0.4);
+            animation: buttonShift 4s ease infinite;
+            pointer-events: auto !important;
+            z-index: 1000;
+            position: relative;
+            outline: none;
+            user-select: none;
+            letter-spacing: 2px;
+        }
+
+        @keyframes buttonShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .next-level-btn:hover {
+            transform: scale(1.08) translateY(-3px) !important;
+            box-shadow: 0 0 40px rgba(255, 77, 166, 0.8), 0 0 80px rgba(0, 191, 255, 0.6);
+        }
+
+        .next-level-btn:active {
+            transform: scale(1.03) translateY(-1px) !important;
+            box-shadow: 0 0 30px rgba(255, 77, 166, 0.7), 0 0 60px rgba(0, 191, 255, 0.5);
+        }
+
+        /* Difficulty screen appearance */
+        #difficulty-screen-level2 {
+            opacity: 0;
+            transition: opacity 0.8s ease-in;
+        }
+
+        #difficulty-screen-level2.show {
+            opacity: 1;
+        }
+    </style>
+</head>
+<body>
+    <!-- Video Background -->
+    <video id="level2-bg" autoplay loop muted playsinline>
+        <source src="videos/level2bg.mp4" type="video/mp4">
+    </video>
+
+    <!-- Background Music -->
+    <audio id="level2-music">
+    </audio>
+
+    <!-- Lobby BGM reused for question/next-level phase -->
+    <audio id="lobby-bgm" src="questiontoartistmusic/qtoamusic.m4a" preload="auto" loop></audio>
+
+    <!-- Level 2 Rhythm Picture -->
+    <img src="images/level2rhythm.png" alt="Level 2: Rhythm" class="picture" id="level2Picture" style="display: none;">
+
+    <!-- Player Character (will be boy or girl based on choice) -->
+    <img id="player-character" alt="Player" style="display: none;">
+
+    <!-- Balls Container -->
+    <div id="balls-container"></div>
+
+    <!-- Countdown -->
+    <div id="countdown"></div>
+
+    <!-- Hearts Indicator -->
+    <div id="hearts-indicator">
+        <span class="heart">❤️</span>
+        <span class="heart">❤️</span>
+        <span class="heart">❤️</span>
+    </div>
+
+    <!-- Settings Icon -->
+    <div id="level2-settings-icon" style="display: none;">⚙️</div>
+
+    <!-- Difficulty Display -->
+    <div id="difficulty-display" style="display: none;">
+        <img id="difficulty-img" src="" alt="Difficulty">
+    </div>
+
+    <!-- Settings Overlay -->
+    <div id="settings-overlay"></div>
+
+    <!-- Settings Popup -->
+    <div id="settings-popup">
+        <div class="settings-content">
+            <img class="settings-bg" src="images/settings.png" alt="Settings Popup" />
+            <img id="settings-x-btn" src="images/xbutton.png" alt="Close Settings">
+            <div class="sliders">
+                <input type="range" id="musicRange" min="0" max="100" value="70">
+                <input type="range" id="soundRange" min="0" max="100" value="70">
+                <input type="range" id="brightnessRange" min="0" max="100" value="50">
+            </div>
+            <img id="settings-exit-btn" src="images/exitbut.png" alt="Exit">
+        </div>
+    </div>
+
+    <!-- Rhythm Mastered Popup -->
+    <div id="rhythm-mastered">🎵RHYTHM MASTERED!🎵</div>
+    <div id="pre-question-popup">Time to test your rhythm knowledge!</div>
+
+    <!-- Retry Popup -->
+    <div id="retry-popup">
+        <div class="retry-content">
+            <h2>💔 Game Over! 💔</h2>
+            <button id="retry-btn">Retry Level</button>
+        </div>
+    </div>
+
+    <!-- Artist Selection Popup -->
+    <div id="artist-popup">
+        <div class="artist-popup-content">
+            <h2>Choose Your Artist</h2>
+            <div id="artist-container">
+                <div class="artist-card" data-artist="travisscott">
+                    <img src="images/travisscott.jpg" alt="Travis Scott">
+                    <p>Travis Scott</p>
+                </div>
+                <div class="artist-card" data-artist="brentfaiyaz">
+                    <img src="images/brentfaiyaz.jpg" alt="Brent Faiyaz">
+                    <p>Brent Faiyaz</p>
+                </div>
+                <div class="artist-card" data-artist="greenday">
+                    <img src="images/greenday.jpg" alt="Green Day">
+                    <p>Green Day</p>
+                </div>
+                <div class="artist-card" data-artist="blackpink">
+                    <img src="images/blackpink.jpg" alt="BLACKPINK">
+                    <p>BLACKPINK</p>
+                </div>
+                <div class="artist-card" data-artist="cas">
+                    <img src="images/cas.jpg" alt="C.A.S">
+                    <p>C.A.S</p>
+                </div>
+            </div>
+            <button id="artist-confirm-btn" disabled>Confirm</button>
+        </div>
+    </div>
+
+    <!-- Level Complete Popup -->
+    <div id="level-complete-popup">
+        <div class="level-complete-content">
+            <h1 class="complete-title"><span class="emoji">🎉</span> <span class="gradient-text">LEVEL 2 COMPLETE!</span> <span class="emoji">🎉</span></h1>
+            <p class="complete-message">Amazing job! You've mastered the rhythm!</p>
+            <button id="next-level-btn" class="next-level-btn">Next Level ➜</button>
+        </div>
+    </div>
+
+    <!-- Level Intro Video -->
+    <div id="level-intro-video-level2" style="display: block; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 6000; background: black;">
+        <video id="level2-intro" autoplay muted playsinline style="width: 100%; height: 100%; object-fit: cover;">
+            <source src="videos/level2intro.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <!-- Level 2 Difficulty Selection Screen -->
+    <div id="difficulty-screen-level2" style="display: none;">
+        <img src="images/leveldifficulties.jpg" alt="Difficulty Background" class="difficulty-bg" />
+        
+        <div class="difficulty-buttons">
+            <img src="images/easydiff.png" alt="Easy" class="diff-btn" data-difficulty="easy" />
+            <img src="images/normaldiff.png" alt="Normal" class="diff-btn" data-difficulty="normal" />
+            <img src="images/harddiff.png" alt="Hard" class="diff-btn" data-difficulty="hard" />
+        </div>
+    </div>
+
+    <!-- Game content goes here -->
+    <div id="game-container">
+        
+    </div>
+
+    <script>
+        const lobbyBgm = document.getElementById("lobby-bgm");
+
+        function playLobbyBgmInLevel() {
+            if (!lobbyBgm) return;
+            const storedVolume = parseInt(localStorage.getItem("musicVolume") || "70", 10);
+            lobbyBgm.volume = (isNaN(storedVolume) ? 70 : storedVolume) / 100;
+            lobbyBgm.currentTime = 0;
+            lobbyBgm.play().catch(err => console.warn("Lobby BGM play blocked:", err));
+        }
+
+        function stopLobbyBgmInLevel() {
+            if (!lobbyBgm) return;
+            lobbyBgm.pause();
+            lobbyBgm.currentTime = 0;
+        }
+
+        // Animate the level 2 rhythm picture
+        window.addEventListener('DOMContentLoaded', () => {
+            const pic = document.getElementById("level2Picture");
+            const settingsIcon = document.getElementById("level2-settings-icon");
+            const settingsPopup = document.getElementById("settings-popup");
+            const settingsOverlay = document.getElementById("settings-overlay");
+            const playerCharacter = document.getElementById("player-character");
+            const difficultyScreen = document.getElementById("difficulty-screen-level2");
+            const levelTitleScreen = document.getElementById("level-title-screen");
+            const heartElements = document.querySelectorAll('#hearts-indicator .heart');
+            const retryPopup = document.getElementById('retry-popup');
+            const retryBtn = document.getElementById('retry-btn');
+            let hearts = 3;
+            let missedBalls = 0;
+
+            // === SHOW INTRO VIDEO THEN DIFFICULTY ===
+            const levelIntroVideo = document.getElementById("level-intro-video-level2");
+            const level2IntroVid = document.getElementById("level2-intro");
+            
+            // When video ends, instantly hide and show difficulty screen
+            level2IntroVid.addEventListener('ended', () => {
+                // Instantly hide video
+                levelIntroVideo.style.display = "none";
+                
+                // Show difficulty screen and trigger appearance
+                difficultyScreen.style.display = "block";
+                setTimeout(() => {
+                    difficultyScreen.classList.add('show');
+                }, 50);
+            });
+
+            // === DIFFICULTY SELECTION FOR LEVEL 2 ===
+            const difficultyButtons = document.querySelectorAll("#difficulty-screen-level2 .diff-btn");
+
+            let selectedDifficulty = "normal"; // default
+            
+            difficultyButtons.forEach((btn, index) => {
+                // Make sure buttons are clickable with higher z-index
+                btn.style.pointerEvents = "auto";
+                btn.style.cursor = "pointer";
+                btn.style.position = "relative";
+                btn.style.zIndex = "10001";
+                
+                console.log(`Button ${index} (${btn.getAttribute("data-difficulty")}):`, btn);
+                
+                btn.addEventListener("click", (e) => {
+                    console.log("✅ BUTTON CLICKED:", btn.getAttribute("data-difficulty"));
+                    e.preventDefault();
+                    e.stopPropagation();
+                    
+                    const difficulty = btn.getAttribute("data-difficulty");
+                    
+                    if (difficulty) {
+                        selectedDifficulty = difficulty;
+                        localStorage.setItem("level2Difficulty", difficulty);
+                        
+                        // Hide difficulty screen
+                        difficultyScreen.style.display = "none";
+                        
+                        // Start Level 2 animation and game
+                        startLevel2();
+                    }
+                });
+            });
+
+            // Don't start level 2 automatically, wait for difficulty selection
+            function startLevel2() {
+
+            // Show game elements
+            playerCharacter.style.display = "block";
+            settingsIcon.style.display = "block";
+
+            // Show difficulty display with selected difficulty image
+            const difficultyDisplay = document.getElementById("difficulty-display");
+            const difficultyImg = document.getElementById("difficulty-img");
+            const difficulty = localStorage.getItem("level2Difficulty") || "normal";
+            
+            if (difficulty === "easy") {
+                difficultyImg.src = "images/easydiff.png";
+            } else if (difficulty === "normal") {
+                difficultyImg.src = "images/normaldiff.png";
+            } else if (difficulty === "hard") {
+                difficultyImg.src = "images/harddiff.png";
+            }
+            
+            difficultyDisplay.style.display = "block";
+            setTimeout(() => {
+                difficultyDisplay.classList.add("show");
+            }, 100);
+
+            // Load music based on difficulty
+            const bgMusic = document.getElementById("level2-music");
+            if (bgMusic) {
+                // Clear any existing sources
+                while (bgMusic.firstChild) {
+                    bgMusic.removeChild(bgMusic.firstChild);
+                }
+                
+                // Set the correct music source based on difficulty
+                const musicSource = document.createElement('source');
+                if (difficulty === "easy") {
+                    musicSource.src = "audio/level2easybgmusic.m4a";
+                } else if (difficulty === "normal") {
+                    musicSource.src = "audio/level2normalbgmusic.m4a";
+                } else if (difficulty === "hard") {
+                    musicSource.src = "audio/level2hardngmusic.m4a";
+                }
+                musicSource.type = "audio/mp4";
+                bgMusic.appendChild(musicSource);
+                
+                // For girl character, we'll start the music after countdown
+                const avatarChosen = localStorage.getItem("avatarChosen");
+                if (avatarChosen !== "Avatar 2") { // If not girl, start music immediately
+                    bgMusic.load();
+                    bgMusic.volume = 0.7;
+                    bgMusic.play().catch(err => console.warn("Autoplay blocked:", err));
+                }
+                
+                // Stop music after 2 minutes (120 seconds) and trigger quiz
+                setTimeout(() => {
+                    if (hearts > 0 && bgMusic && !bgMusic.paused) {
+                        bgMusic.pause();
+                        bgMusic.currentTime = 0;
+                        ballsActive = false;
+                        rhythmMastered();
+                    }
+                }, 120000); // 120000ms = 2 minutes
+                
+                // When music ends naturally, level is complete - trigger quiz
+                bgMusic.addEventListener('ended', () => {
+                    if (hearts > 0) {
+                        ballsActive = false;
+                        rhythmMastered();
+                    }
+                });
+            }
+
+            // Load the correct character based on gender choice
+            const avatarChosen = localStorage.getItem("avatarChosen");
+            const spriteSets = {
+                boy: {
+                    idle: "images/boybasket.png"
+                },
+                girl: {
+                    idle: "images/girlbasket.png"
+                }
+            };
+            let currentAvatarKey;
+            if (avatarChosen === "Avatar 1") {
+                currentAvatarKey = "boy";
+            } else if (avatarChosen === "Avatar 2") {
+                currentAvatarKey = "girl";
+            } else {
+                // Default to boy if no choice saved (for testing)
+                currentAvatarKey = "boy";
+            }
+            let isPlayerMoving = false;
+            playerCharacter.src = spriteSets[currentAvatarKey].idle;
+            playerCharacter.style.width = "300px";
+            playerCharacter.style.transform = "translateX(-50%) scaleX(1)";
+
+            // Start intro animation (Level 2 title image removed to match other levels)
+            setTimeout(() => {
+                if (settingsIcon) {
+                    settingsIcon.classList.add("show");
+                }
+            }, 2200);
+
+            // Start countdown after intro animation
+            setTimeout(() => {
+                startCountdown(() => {
+                    movePlayer();
+                    startBalls();
+                });
+            }, 5000);
+
+            // Player movement variables
+            let playerX = 50; // Start at center (percentage)
+            const moveSpeed = 1.2; // Movement speed (reduced for better control)
+            const keys = {};
+
+            // Keyboard controls
+            window.addEventListener("keydown", (e) => {
+                keys[e.key] = true;
+            });
+
+            window.addEventListener("keyup", (e) => {
+                keys[e.key] = false;
+            });
+
+            // Movement loop
+            function movePlayer() {
+                const movingLeft = keys["ArrowLeft"] || keys["a"] || keys["A"];
+                const movingRight = keys["ArrowRight"] || keys["d"] || keys["D"];
+                const currentlyMoving = movingLeft || movingRight;
+
+                // Move left
+                if (movingLeft) {
+                    playerX -= moveSpeed;
+                }
+                // Move right
+                if (movingRight) {
+                    playerX += moveSpeed;
+                }
+
+                // Keep within bounds (10% to 90% to account for character width)
+                if (playerX < 10) playerX = 10;
+                if (playerX > 90) playerX = 90;
+
+                // Update position
+                playerCharacter.style.left = playerX + "%";
+
+                // Flip sprite based on movement direction
+                if (movingLeft) {
+                    playerCharacter.style.transform = "translateX(-50%) scaleX(-1)";
+                } else if (movingRight) {
+                    playerCharacter.style.transform = "translateX(-50%) scaleX(1)";
+                }
+
+                // Update sprite and size based on movement
+                if (currentlyMoving !== isPlayerMoving) {
+                    isPlayerMoving = currentlyMoving;
+                    // Keep the same basket image regardless of movement
+                    playerCharacter.src = spriteSets[currentAvatarKey].idle;
+                    playerCharacter.style.width = "300px";
+                }
+
+                requestAnimationFrame(movePlayer);
+            }
+
+            // Countdown function
+            function startCountdown(callback) {
+                const countdownEl = document.getElementById('countdown');
+                const steps = ["Ready...", "3", "2", "1", "GO!"];
+                let i = 0;
+                const bgMusic = document.getElementById("level2-music");
+                const avatarChosen = localStorage.getItem("avatarChosen");
+
+                function showNext() {
+                    if (i < steps.length) {
+                        countdownEl.textContent = steps[i];
+                        countdownEl.style.opacity = 1;
+                        countdownEl.style.transform = "translate(-50%, -50%) scale(1.2)";
+
+                        setTimeout(() => {
+                            countdownEl.style.opacity = 0;
+                            countdownEl.style.transform = "translate(-50%, -50%) scale(0.8)";
+                            i++;
+                            setTimeout(showNext, 400);
+                        }, 700);
+                    } else {
+                        // Start music for girl character after countdown
+                        if (avatarChosen === "Avatar 2" && bgMusic) {
+                            bgMusic.load();
+                            bgMusic.volume = 0.7;
+                            bgMusic.play().catch(err => console.warn("Music play after countdown blocked:", err));
+                        }
+                        if (callback) callback();
+                    }
+                }
+
+                showNext();
+            }
+
+            // Hearts update function
+            function updateHearts() {
+                // Update hearts - lose from left to right (first heart lost is at index 0)
+                const totalHearts = heartElements.length;
+                const lostHearts = totalHearts - hearts;
+                
+                for (let i = 0; i < heartElements.length; i++) {
+                    if (i < lostHearts) {
+                        heartElements[i].textContent = '🤍'; // White heart for lost lives (from left)
+                    } else {
+                        heartElements[i].textContent = '❤️'; // Red heart for remaining lives (from right)
+                    }
+                }
+            }
+
+            // Game Over function
+            function gameOver() {
+                ballsActive = false;
+                const bgMusic = document.getElementById("level2-music");
+                if (bgMusic) bgMusic.pause();
+                
+                setTimeout(() => {
+                    retryPopup.style.display = 'flex';
+                    // Small delay to trigger smooth animation
+                    setTimeout(() => {
+                        retryPopup.classList.add('show');
+                    }, 50);
+                }, 500);
+            }
+
+            // Retry button handler
+            if (retryBtn) {
+                retryBtn.addEventListener('click', () => {
+                    window.location.reload();
+                });
+            }
+
+            // Falling balls system
+            let ballsActive = false;
+            let ballsArray = [];
+            let characterVisible = true; // Track if character is visible
+            // Adjust initial speed based on difficulty
+            const currentDifficulty = localStorage.getItem("level2Difficulty") || "normal";
+            let ballSpeed = currentDifficulty === "easy" ? 1.2 : (currentDifficulty === "hard" ? 2.0 : 1.5);
+            const ballsContainer = document.getElementById('balls-container');
+
+            function createBall() {
+                const ball = document.createElement('img');
+                ball.src = 'images/ballLevel2.png';
+                ball.className = 'ball';
+                ball.style.left = Math.random() * 90 + 5 + '%'; // Random horizontal position
+                ball.style.top = '-80px'; // Start above screen
+                ballsContainer.appendChild(ball);
+                
+                ballsArray.push({
+                    element: ball,
+                    x: parseFloat(ball.style.left),
+                    y: -80,
+                    speedX: 0, // Horizontal speed
+                    speedY: ballSpeed, // Vertical speed
+                    bouncing: false
+                });
+            }
+
+            function checkCollision(ball) {
+                const ballRect = ball.element.getBoundingClientRect();
+                const playerRect = playerCharacter.getBoundingClientRect();
+
+                // Only check collision with bottom 15% of image (closer to platform)
+                const catchZoneTop = playerRect.top + (playerRect.height * 0.25);
+                const catchZoneBottom = playerRect.top + (playerRect.height * 0.45);
+                
+                return (
+                    ballRect.bottom >= catchZoneTop &&
+                    ballRect.top <= catchZoneBottom &&
+                    ballRect.left + ballRect.width > playerRect.left &&
+                    ballRect.left < playerRect.right
+                );
+            }
+
+            function animateBalls() {
+                if (!ballsActive) return;
+
+                ballsArray.forEach((ball, index) => {
+                    // Falling down
+                    ball.speedY = ballSpeed;
+                    ball.y += ball.speedY;
+
+                    // Check collision with player
+                    if (checkCollision(ball)) {
+                        // Ball disappears when hitting character
+                        ball.element.remove();
+                        ballsArray.splice(index, 1);
+                        return;
+                    }
+
+                    ball.element.style.top = ball.y + 'px';
+
+                    // Remove ball if it goes off screen - MISSED BALL
+                    if (ball.y > window.innerHeight) {
+                        ball.element.remove();
+                        ballsArray.splice(index, 1);
+                        
+                        // Lost a heart for missing the ball
+                        hearts--;
+                        missedBalls++;
+                        updateHearts();
+                        
+                        if (hearts <= 0) {
+                            gameOver();
+                        }
+                    }
+                });
+
+                requestAnimationFrame(animateBalls);
+            }
+
+            function startBalls() {
+                ballsActive = true;
+                animateBalls();
+
+                // Create balls based on difficulty - more frequently
+                const diffLevel = localStorage.getItem("level2Difficulty") || "normal";
+                const spawnInterval = diffLevel === "easy" ? 1200 : (diffLevel === "hard" ? 800 : 1000);
+                
+                setInterval(() => {
+                    if (ballsActive) {
+                        createBall();
+                    }
+                }, spawnInterval);
+
+                // Increase speed after 6 seconds based on difficulty
+                setTimeout(() => {
+                    const diffLevel = localStorage.getItem("level2Difficulty") || "normal";
+                    ballSpeed = diffLevel === "easy" ? 2.5 : (diffLevel === "hard" ? 4.0 : 3.0);
+                    console.log("Balls are now faster! Speed:", ballSpeed);
+                }, 6000);
+            }
+
+            // === RHYTHM MASTERED AND QUIZ PHASE ===
+            function rhythmMastered() {
+                ballsActive = false;
+                
+                const rhythmMasteredEl = document.getElementById("rhythm-mastered");
+                const preQuestionPopup = document.getElementById("pre-question-popup");
+                
+                // Show "Rhythm Mastered!"
+                rhythmMasteredEl.classList.add('show');
+                
+                setTimeout(() => {
+                    rhythmMasteredEl.classList.remove('show');
+                    
+                    // Show "Time to test your rhythm knowledge!"
+                    preQuestionPopup.classList.add("show");
+                    
+                    // Hide it after 2 seconds, then show the questions
+                    setTimeout(() => {
+                        preQuestionPopup.classList.remove("show");
+                        
+                        // Slight delay before showing first question
+                        setTimeout(() => {
+                            goToQuestionPhase();
+                        }, 300);
+                    }, 2000);
+                }, 2500);
+            }
+            
+            // === QUESTION PHASE ===
+            const questionsData = [
+                {
+                    text: "1. Do you like music with a smooth and chill rhythm or something more lively?",
+                    options: ["Smooth and chill", "Lively and playful", "Depends on my mood"]
+                },
+                {
+                    text: "2. When you relax, do you prefer slow rhythm songs or energetic ones?",
+                    options: ["Slow songs", "Energetic songs", "I don't listen when relaxing"]
+                },
+                {
+                    text: "3. Do you enjoy music that feels emotional or music that makes you want to move?",
+                    options: ["Emotional", "Makes me want to move", "Both"]
+                }
+            ];
+            
+            let currentQuestionIndex = 0;
+            const playerAnswers = [];
+            
+            function showQuestion(index) {
+                if (index >= questionsData.length) {
+                    console.log("Player Answers:", playerAnswers);
+                    endOfQuestions();
+                    return;
+                }
+                
+                if (bgMusic) {
+                    bgMusic.pause();
+                    bgMusic.currentTime = 0;
+                }
+                
+                const qData = questionsData[index];
+                
+                const popup = document.createElement("div");
+                popup.className = "question-popup show";
+                
+                const inner = document.createElement("div");
+                inner.className = "neon-popup";
+                
+                const qText = document.createElement("h2");
+                qText.textContent = qData.text;
+                inner.appendChild(qText);
+                
+                const optionsContainer = document.createElement("div");
+                optionsContainer.className = "options-container";
+                
+                qData.options.forEach(optText => {
+                    const opt = document.createElement("div");
+                    opt.className = "option";
+                    opt.textContent = optText;
+                    opt.addEventListener("click", () => {
+                        inner.querySelectorAll(".option").forEach(o => o.classList.remove("selected"));
+                        opt.classList.add("selected");
+                        playerAnswers[index] = optText;
+                    });
+                    optionsContainer.appendChild(opt);
+                });
+                
+                inner.appendChild(optionsContainer);
+                
+                const nextBtn = document.createElement("button");
+                nextBtn.className = "next-btn";
+                nextBtn.textContent = "Next";
+                nextBtn.addEventListener("click", () => {
+                    popup.remove();
+                    currentQuestionIndex++;
+                    showQuestion(currentQuestionIndex);
+                });
+                inner.appendChild(nextBtn);
+                
+                popup.appendChild(inner);
+                document.body.appendChild(popup);
+            }
+            
+            function goToQuestionPhase() {
+                playLobbyBgmInLevel();
+                currentQuestionIndex = 0;
+                showQuestion(currentQuestionIndex);
+            }
+            
+            // === ARTIST SELECTION ===
+            let selectedArtist = null;
+            
+            function endOfQuestions() {
+                console.log("Questions complete! Showing artist selection...");
+                
+                const artistPopup = document.getElementById("artist-popup");
+                const artistContainer = document.getElementById("artist-container");
+                const artistConfirmBtn = document.getElementById("artist-confirm-btn");
+                
+                // Show the popup box first
+                artistPopup.classList.add("show");
+                
+                // Wait then show the artists and confirm button
+                setTimeout(() => {
+                    artistContainer.classList.add("show");
+                    artistConfirmBtn.classList.add("show");
+                    setupArtistSelection();
+                }, 500);
+            }
+            
+            // Artist selection click handlers
+            function setupArtistSelection() {
+                const artistCards = document.querySelectorAll(".artist-card");
+                const artistConfirmBtn = document.getElementById("artist-confirm-btn");
+                
+                artistCards.forEach(card => {
+                    card.style.pointerEvents = "auto";
+                    card.style.cursor = "pointer";
+                    
+                    card.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        
+                        // Remove selected from all cards
+                        artistCards.forEach(c => c.classList.remove("selected"));
+                        
+                        // Add selected to clicked card
+                        card.classList.add("selected");
+                        selectedArtist = card.dataset.artist;
+                        
+                        // Enable confirm button
+                        if (artistConfirmBtn) {
+                            artistConfirmBtn.disabled = false;
+                        }
+                    });
+                });
+                
+                // Confirm button handler
+                if (artistConfirmBtn) {
+                    artistConfirmBtn.addEventListener("click", (e) => {
+                        e.stopPropagation();
+                        if (!selectedArtist) return;
+                        
+                        localStorage.setItem("selectedArtistLevel2", selectedArtist);
+                        console.log("Artist confirmed:", selectedArtist);
+                        
+                        // Close artist popup
+                        document.getElementById("artist-popup").classList.remove("show");
+                        
+                        // Show Level 2 Complete popup
+                        setTimeout(() => {
+                            document.getElementById("level-complete-popup").classList.add("show");
+                        }, 500);
+                    });
+                }
+            }
+            
+            // Next Level button - redirect to Level 3
+            const nextLevelBtn = document.getElementById("next-level-btn");
+            if (nextLevelBtn) {
+                nextLevelBtn.addEventListener("click", (e) => {
+                    e.stopPropagation();
+                    console.log("✅ Next Level button clicked! Going to Level 3...");
+                    window.location.href = "level3.html";
+                });
+            }
+
+            } // End of startLevel2 function
+
+            // Settings icon click handler
+            if (settingsIcon) {
+                settingsIcon.addEventListener("click", (e) => {
+                    // Play tap button sound
+                    const tapSound = new Audio('recommendations/tapbutton.mp3');
+                    tapSound.volume = 0.6;
+                    tapSound.play().catch(err => console.warn("Tap button sound play blocked:", err));
+                    
+                    e.stopPropagation();
+                    console.log("⚙️ Settings clicked!");
+                    settingsPopup.classList.add("show");
+                    settingsOverlay.classList.add("show");
+                });
+            }
+
+            // Close settings when clicking overlay
+            if (settingsOverlay) {
+                settingsOverlay.addEventListener("click", () => {
+                    settingsPopup.classList.remove("show");
+                    settingsOverlay.classList.remove("show");
+                });
+            }
+
+            // Exit button in settings - go back to index.html
+            const settingsExitBtn = document.getElementById("settings-exit-btn");
+            if (settingsExitBtn) {
+                settingsExitBtn.addEventListener("click", (e) => {
+                    // Play tap button sound
+                    const tapSound = new Audio('recommendations/tapbutton.mp3');
+                    tapSound.volume = 0.6;
+                    tapSound.play().catch(err => console.warn("Tap button sound play blocked:", err));
+                    
+                    e.stopPropagation();
+                    console.log("Exit button clicked - returning to main menu");
+                    window.location.href = "index.html";
+                });
+            }
+
+            // Slider functionality
+            const musicRange = document.getElementById("musicRange");
+            const soundRange = document.getElementById("soundRange");
+            const brightnessRange = document.getElementById("brightnessRange");
+            const videoBg = document.getElementById("level2-bg");
+            const level2Music = document.getElementById("level2-music");
+
+            // Function to update slider background fill
+            function updateSliderBackground(slider) {
+                const value = slider.value;
+                const min = slider.min || 0;
+                const max = slider.max || 100;
+                const percentage = ((value - min) / (max - min)) * 100;
+                slider.style.background = `linear-gradient(to right, #ff4da6 ${percentage}%, #b0b0b0 ${percentage}%)`;
+            }
+
+            // Music volume control
+            if (musicRange && level2Music) {
+                updateSliderBackground(musicRange); // Initial state
+                musicRange.addEventListener("input", (e) => {
+                    updateSliderBackground(e.target);
+                    const volume = e.target.value / 100;
+                    level2Music.volume = volume;
+                    console.log("Music volume:", volume);
+                });
+            }
+
+            // Sound effects volume control
+            if (soundRange) {
+                updateSliderBackground(soundRange); // Initial state
+                soundRange.addEventListener("input", (e) => {
+                    updateSliderBackground(e.target);
+                    const volume = e.target.value / 100;
+                    console.log("Sound volume:", volume);
+                    // Control sound effects volume here
+                });
+            }
+
+            // Brightness control (adjust entire screen brightness)
+            if (brightnessRange) {
+                updateSliderBackground(brightnessRange); // Initial state
+                brightnessRange.addEventListener("input", (e) => {
+                    updateSliderBackground(e.target);
+                    const brightness = e.target.value / 100;
+                    // Apply brightness to entire body
+                    document.body.style.filter = `brightness(${brightness * 2})`;
+                    console.log("Brightness:", brightness);
+                });
+            }
+        });
+    </script>
+</body>
+</html>

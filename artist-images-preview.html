@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artist Images Preview - All 75 Artists</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+        .summary {
+            background: #d4edda;
+            border: 1px solid #c3e6cb;
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .search-box {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .search-box input {
+            padding: 10px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            width: 300px;
+        }
+        .level-section {
+            margin-bottom: 40px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            background: #fafafa;
+        }
+        .level-title {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+        .genre-info {
+            text-align: center;
+            font-style: italic;
+            color: #666;
+            margin-bottom: 20px;
+        }
+        .difficulty-section {
+            margin-bottom: 20px;
+        }
+        .difficulty-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: #34495e;
+            margin-bottom: 10px;
+            padding: 8px;
+            background: #ecf0f1;
+            border-radius: 5px;
+        }
+        .artist-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .artist-card {
+            background: white;
+            border: 1px solid #bdc3c7;
+            border-radius: 8px;
+            padding: 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.2s;
+        }
+        .artist-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+        .artist-image {
+            width: 100px;
+            height: 100px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 2px solid #ddd;
+        }
+        .artist-image-error {
+            width: 100px;
+            height: 100px;
+            background: #f8d7da;
+            border: 2px solid #f5c6cb;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            color: #721c24;
+            text-align: center;
+        }
+        .artist-name {
+            font-weight: bold;
+            font-size: 14px;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        .artist-folder {
+            font-family: monospace;
+            background: #f8f9fa;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin: 5px 0;
+            color: #495057;
+            font-size: 12px;
+        }
+        .artist-file {
+            font-family: monospace;
+            font-size: 10px;
+            color: #6c757d;
+            word-break: break-all;
+        }
+        .status-indicator {
+            margin-top: 5px;
+            font-size: 12px;
+        }
+        .status-success { color: #28a745; }
+        .status-error { color: #dc3545; }
+        .level-1 { border-color: #3498db; }
+        .level-2 { border-color: #e74c3c; }
+        .level-3 { border-color: #f39c12; }
+        .level-4 { border-color: #9b59b6; }
+        .level-5 { border-color: #2ecc71; }
+        
+        .level-1 .level-title { color: #3498db; }
+        .level-2 .level-title { color: #e74c3c; }
+        .level-3 .level-title { color: #f39c12; }
+        .level-4 .level-title { color: #9b59b6; }
+        .level-5 .level-title { color: #2ecc71; }
+
+        .hidden {
+            display: none;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-number {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .stat-label {
+            font-size: 12px;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎵 Artist Images Preview - All 75 Artists 🎵</h1>
+        
+        <div class="summary">
+            <h2>Live Image Verification</h2>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-number" id="totalArtists">75</div>
+                    <div class="stat-label">Total Artists</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="loadedImages">0</div>
+                    <div class="stat-label">Images Loaded</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="failedImages">0</div>
+                    <div class="stat-label">Images Failed</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-number" id="successRate">0%</div>
+                    <div class="stat-label">Success Rate</div>
+                </div>
+            </div>
+            <p><strong>Special Notes:</strong> Bryson uses .png format, all others use .jpg</p>
+            <p><strong>Green checkmark ✅ = Image loaded successfully</strong></p>
+            <p><strong>Red X ❌ = Image failed to load</strong></p>
+        </div>
+
+        <div class="search-box">
+            <input type="text" id="searchInput" placeholder="Search artists by name or folder..." onkeyup="searchArtists()">
+        </div>
+
+        <div id="artistContainer"></div>
+    </div>
+
+    <script>
+        // Complete artist database with all 75 artists
+        const allArtists = [
+            // Level 1 - Hip-Hop (EASY)
+            { level: 1, difficulty: "EASY", name: "IV of Spades", folder: "4ofspades", file: "level1artists/EASY/4ofspades.jpg" },
+            { level: 1, difficulty: "EASY", name: "Blackpink", folder: "blackpink", file: "level1artists/EASY/blackpink.jpg" },
+            { level: 1, difficulty: "EASY", name: "Brent Faiyaz", folder: "brentfaiyaz", file: "level1artists/EASY/brentfaiyaz.jpg" },
+            { level: 1, difficulty: "EASY", name: "Clairo", folder: "clairo", file: "level1artists/EASY/clairo.jpg" },
+            { level: 1, difficulty: "EASY", name: "Travis Scott", folder: "travisscott", file: "level1artists/EASY/travisscott.jpg" },
+            
+            // Level 1 - Hip-Hop (NORMAL)
+            { level: 1, difficulty: "NORMAL", name: "BINI", folder: "bini", file: "level1artists/NORMAL/bini.jpg" },
+            { level: 1, difficulty: "NORMAL", name: "Linkin Park", folder: "linkin", file: "level1artists/NORMAL/linkin.jpg" },
+            { level: 1, difficulty: "NORMAL", name: "Ne-Yo", folder: "neyo", file: "level1artists/NORMAL/neyo.jpg" },
+            { level: 1, difficulty: "NORMAL", name: "Shanti Dope", folder: "shanti", file: "level1artists/NORMAL/shanti.jpg" },
+            { level: 1, difficulty: "NORMAL", name: "The Ridleys", folder: "theridleys", file: "level1artists/NORMAL/theridleys.jpg" },
+            
+            // Level 1 - Hip-Hop (HARD)
+            { level: 1, difficulty: "HARD", name: "Girl in Red", folder: "girlinred", file: "level1artists/HARD/girlinred.jpg" },
+            { level: 1, difficulty: "HARD", name: "ITZY", folder: "itzy", file: "level1artists/HARD/itzy.jpg" },
+            { level: 1, difficulty: "HARD", name: "Lil Uzi Vert", folder: "liluzivert", file: "level1artists/HARD/liluzivert.jpg" },
+            { level: 1, difficulty: "HARD", name: "Moira Dela Torre", folder: "moiradelatorre", file: "level1artists/HARD/moiradelatorre.jpg" },
+            { level: 1, difficulty: "HARD", name: "The Killers", folder: "thekillers", file: "level1artists/HARD/thekillers.jpg" },
+            
+            // Level 2 - R&B (EASY)
+            { level: 2, difficulty: "EASY", name: "Ben&Ben", folder: "benben", file: "level2artists/EASY/benben.jpg" },
+            { level: 2, difficulty: "EASY", name: "Daniel Caesar", folder: "danielcaesar", file: "level2artists/EASY/danielcaesar.jpg" },
+            { level: 2, difficulty: "EASY", name: "Drake", folder: "drake", file: "level2artists/EASY/drake.jpg" },
+            { level: 2, difficulty: "EASY", name: "Rex Orange County", folder: "rexorange", file: "level2artists/EASY/rexorange.jpg" },
+            { level: 2, difficulty: "EASY", name: "SB19", folder: "sb19", file: "level2artists/EASY/sb19.jpg" },
+            
+            // Level 2 - R&B (NORMAL)
+            { level: 2, difficulty: "NORMAL", name: "ASAP Rocky", folder: "asaprocky", file: "level2artists/NORMAL/asaprocky.jpg" },
+            { level: 2, difficulty: "NORMAL", name: "De Avenue", folder: "decavenue", file: "level2artists/NORMAL/decavenue.jpg" },
+            { level: 2, difficulty: "NORMAL", name: "J. Cole", folder: "jcole", file: "level2artists/NORMAL/jcole.jpg" },
+            { level: 2, difficulty: "NORMAL", name: "Mamamoo", folder: "mamamoo", file: "level2artists/NORMAL/mamamoo.jpg" },
+            { level: 2, difficulty: "NORMAL", name: "Phoebe Bridgers", folder: "phoebe", file: "level2artists/NORMAL/phoebe.jpg" },
+            
+            // Level 2 - R&B (HARD)
+            { level: 2, difficulty: "HARD", name: "Arctic Monkeys", folder: "arctic", file: "level2artists/HARD/arctic.jpg" },
+            { level: 2, difficulty: "HARD", name: "Giveon", folder: "giveon", file: "level2artists/HARD/giveon.jpg" },
+            { level: 2, difficulty: "HARD", name: "Nirvana", folder: "nirvana", file: "level2artists/HARD/nirvana.jpg" },
+            { level: 2, difficulty: "HARD", name: "Post Malone", folder: "postmalone", file: "level2artists/HARD/postmalone.jpg" },
+            { level: 2, difficulty: "HARD", name: "Red Velvet", folder: "redvelvet", file: "level2artists/HARD/redvelvet.jpg" },
+            
+            // Level 3 - Rock (EASY)
+            { level: 3, difficulty: "EASY", name: "Alamat", folder: "alamat", file: "level3artists/EASY/alamat.jpg" },
+            { level: 3, difficulty: "EASY", name: "Cas", folder: "cas", file: "level3artists/EASY/cas.jpg" },
+            { level: 3, difficulty: "EASY", name: "Doja Cat", folder: "doja", file: "level3artists/EASY/doja.jpg" },
+            { level: 3, difficulty: "EASY", name: "Parokya ni Edgar", folder: "parokya", file: "level3artists/EASY/parokya.jpg" },
+            { level: 3, difficulty: "EASY", name: "PartyNextDoor", folder: "partynextdoor", file: "level3artists/EASY/partynextdoor.jpg" },
+            
+            // Level 3 - Rock (NORMAL)
+            { level: 3, difficulty: "NORMAL", name: "Al James", folder: "aljames", file: "level3artists/NORMAL/aljames.jpg" },
+            { level: 3, difficulty: "NORMAL", name: "ATEEZ", folder: "ateez", file: "level3artists/NORMAL/ateez.jpg" },
+            { level: 3, difficulty: "NORMAL", name: "Niki", folder: "niki", file: "level3artists/NORMAL/niki.jpg" },
+            { level: 3, difficulty: "NORMAL", name: "UDD", folder: "udd", file: "level3artists/NORMAL/udd.jpg" },
+            { level: 3, difficulty: "NORMAL", name: "Unique Salonga", folder: "unique", file: "level3artists/NORMAL/unique.jpg" },
+            
+            // Level 3 - Rock (HARD)
+            { level: 3, difficulty: "HARD", name: "Eraserheads", folder: "eraserheads", file: "level3artists/HARD/eraserheads.jpg" },
+            { level: 3, difficulty: "HARD", name: "Hev Abi", folder: "hev", file: "level3artists/HARD/hev.jpg" },
+            { level: 3, difficulty: "HARD", name: "IU", folder: "iu", file: "level3artists/HARD/iu.jpg" },
+            { level: 3, difficulty: "HARD", name: "Joji", folder: "joji", file: "level3artists/HARD/joji.jpg" },
+            { level: 3, difficulty: "HARD", name: "The Weeknd", folder: "theweeknd", file: "level3artists/HARD/theweeknd.jpg" },
+            
+            // Level 4 - K-Pop (EASY)
+            { level: 4, difficulty: "EASY", name: "Radiohead", folder: "carla", file: "level4artists/EASY/carla.jpg" },
+            { level: 4, difficulty: "EASY", name: "HER", folder: "her", file: "level4artists/EASY/her.jpg" },
+            { level: 4, difficulty: "EASY", name: "Kamikazee", folder: "kamikazee", file: "level4artists/EASY/kamikazee.jpg" },
+            { level: 4, difficulty: "EASY", name: "Lil Wayne", folder: "lilwayne", file: "level4artists/EASY/lilwayne.jpg" },
+            { level: 4, difficulty: "EASY", name: "TXT", folder: "txt", file: "level4artists/EASY/txt.jpg" },
+            
+            // Level 4 - K-Pop (NORMAL)
+            { level: 4, difficulty: "NORMAL", name: "Cup of Joe", folder: "cupofjoe", file: "level4artists/NORMAL/cupofjoe.jpg" },
+            { level: 4, difficulty: "NORMAL", name: "Denise", folder: "denise", file: "level4artists/NORMAL/denise.jpg" },
+            { level: 4, difficulty: "NORMAL", name: "ENHYPEN", folder: "enhypen", file: "level4artists/NORMAL/enhypen.jpg" },
+            { level: 4, difficulty: "NORMAL", name: "Tyler", folder: "tyler", file: "level4artists/NORMAL/tyler.jpg" },
+            { level: 4, difficulty: "NORMAL", name: "Zild", folder: "zild", file: "level4artists/NORMAL/zild.jpg" },
+            
+            // Level 4 - K-Pop (HARD)
+            { level: 4, difficulty: "HARD", name: "BGYO", folder: "bgyo", file: "level4artists/HARD/bgyo.jpg" },
+            { level: 4, difficulty: "HARD", name: "Bryson", folder: "bryson", file: "level4artists/HARD/bryson.png", special: "Uses .png format" },
+            { level: 4, difficulty: "HARD", name: "Kehlani", folder: "khelani", file: "level4artists/HARD/khelani.jpg" },
+            { level: 4, difficulty: "HARD", name: "The 1975", folder: "the1975", file: "level4artists/HARD/the1975.jpg" },
+            { level: 4, difficulty: "HARD", name: "The Script", folder: "thescript", file: "level4artists/HARD/thescript.jpg" },
+            
+            // Level 5 - Indie (EASY)
+            { level: 5, difficulty: "EASY", name: "Adie", folder: "adie", file: "level5artists/EASY/adie.jpg" },
+            { level: 5, difficulty: "EASY", name: "Loonie", folder: "loonie", file: "level5artists/EASY/loonie.jpg" },
+            { level: 5, difficulty: "EASY", name: "Mac DeMarco", folder: "mac", file: "level5artists/EASY/mac.jpg" },
+            { level: 5, difficulty: "EASY", name: "NewJeans", folder: "newjeans", file: "level5artists/EASY/newjeans.jpg" },
+            { level: 5, difficulty: "EASY", name: "Paramore", folder: "paramore", file: "level5artists/EASY/paramore.jpg" },
+            
+            // Level 5 - Indie (NORMAL)
+            { level: 5, difficulty: "NORMAL", name: "Frank Ocean", folder: "frank", file: "level5artists/NORMAL/frank.jpg" },
+            { level: 5, difficulty: "NORMAL", name: "Gloc9", folder: "gloc9", file: "level5artists/NORMAL/gloc9.jpg" },
+            { level: 5, difficulty: "NORMAL", name: "Hatchie", folder: "hatchie", file: "level5artists/NORMAL/hatchie.jpg" },
+            { level: 5, difficulty: "NORMAL", name: "Imagine Dragons", folder: "imagine", file: "level5artists/NORMAL/imagine.jpg" },
+            { level: 5, difficulty: "NORMAL", name: "StrayKids", folder: "straykids", file: "level5artists/NORMAL/straykids.jpg" },
+            
+            // Level 5 - Indie (HARD)
+            { level: 5, difficulty: "HARD", name: "Kiyo", folder: "kiyo", file: "level5artists/HARD/kiyo.jpg" },
+            { level: 5, difficulty: "HARD", name: "Metallica", folder: "metallica", file: "level5artists/HARD/metallica.jpg" },
+            { level: 5, difficulty: "HARD", name: "Cortis", folder: "muse", file: "level5artists/HARD/muse.png" },
+            { level: 5, difficulty: "HARD", name: "Sugarfree", folder: "sugar", file: "level5artists/HARD/sugar.jpg" },
+            { level: 5, difficulty: "HARD", name: "Sunkissed Lola", folder: "sunkissed", file: "level5artists/HARD/sunkissed.jpg" }
+        ];
+
+        let loadedCount = 0;
+        let failedCount = 0;
+
+        function createArtistCard(artist) {
+            const card = document.createElement('div');
+            card.className = 'artist-card';
+            card.dataset.level = artist.level;
+            card.dataset.difficulty = artist.difficulty;
+            card.dataset.name = artist.name.toLowerCase();
+            card.dataset.folder = artist.folder.toLowerCase();
+
+            const imageId = `img-${artist.folder}`;
+            
+            card.innerHTML = `
+                <img id="${imageId}" src="${artist.file}" alt="${artist.name}" class="artist-image" 
+                     onload="handleImageLoad('${imageId}', true)" 
+                     onerror="handleImageLoad('${imageId}', false)">
+                <div id="error-${imageId}" class="artist-image-error" style="display: none;">❌<br>Image Not Found</div>
+                <div class="artist-name">${artist.name}</div>
+                <div class="artist-folder">Folder: ${artist.folder}</div>
+                <div class="artist-file">${artist.file}</div>
+                ${artist.special ? `<div style="background: #fff3cd; padding: 4px; border-radius: 4px; margin-top: 5px; font-size: 11px; color: #856404;">⚠️ ${artist.special}</div>` : ''}
+                <div id="status-${imageId}" class="status-indicator">Loading...</div>
+            `;
+            
+            return card;
+        }
+
+        function handleImageLoad(imageId, success) {
+            const statusEl = document.getElementById(`status-${imageId}`);
+            const errorEl = document.getElementById(`error-${imageId}`);
+            
+            if (success) {
+                loadedCount++;
+                statusEl.innerHTML = '✅ Loaded';
+                statusEl.className = 'status-indicator status-success';
+            } else {
+                failedCount++;
+                statusEl.innerHTML = '❌ Failed';
+                statusEl.className = 'status-indicator status-error';
+                document.getElementById(imageId).style.display = 'none';
+                errorEl.style.display = 'flex';
+            }
+            
+            updateStats();
+        }
+
+        function updateStats() {
+            document.getElementById('loadedImages').textContent = loadedCount;
+            document.getElementById('failedImages').textContent = failedCount;
+            
+            const total = loadedCount + failedCount;
+            const successRate = total > 0 ? Math.round((loadedCount / total) * 100) : 0;
+            document.getElementById('successRate').textContent = successRate + '%';
+        }
+
+        function groupArtistsByLevel() {
+            const levels = {};
+            
+            allArtists.forEach(artist => {
+                if (!levels[artist.level]) {
+                    levels[artist.level] = {
+                        genre: getGenreForLevel(artist.level),
+                        difficulties: {}
+                    };
+                }
+                
+                if (!levels[artist.level].difficulties[artist.difficulty]) {
+                    levels[artist.level].difficulties[artist.difficulty] = [];
+                }
+                
+                levels[artist.level].difficulties[artist.difficulty].push(artist);
+            });
+            
+            return levels;
+        }
+
+        function getGenreForLevel(level) {
+            const genres = {
+                1: 'Hip-Hop',
+                2: 'R&B',
+                3: 'Rock',
+                4: 'K-Pop',
+                5: 'Indie'
+            };
+            return genres[level] || 'Unknown';
+        }
+
+        function renderArtists() {
+            const container = document.getElementById('artistContainer');
+            const groupedArtists = groupArtistsByLevel();
+            
+            for (let level = 1; level <= 5; level++) {
+                const levelData = groupedArtists[level];
+                if (!levelData) continue;
+                
+                const levelSection = document.createElement('div');
+                levelSection.className = `level-section level-${level}`;
+                levelSection.dataset.level = level;
+                
+                levelSection.innerHTML = `
+                    <div class="level-title">Level ${level} (${getFocusForLevel(level)}) - ${levelData.genre}</div>
+                    <div class="genre-info">Genre: ${levelData.genre} | Focus: ${getFocusForLevel(level)}</div>
+                `;
+                
+                ['EASY', 'NORMAL', 'HARD'].forEach(difficulty => {
+                    const artists = levelData.difficulties[difficulty];
+                    if (!artists || artists.length === 0) return;
+                    
+                    const diffSection = document.createElement('div');
+                    diffSection.className = 'difficulty-section';
+                    diffSection.dataset.difficulty = difficulty;
+                    
+                    const difficultyColors = {
+                        'EASY': '🟢',
+                        'NORMAL': '🟡',
+                        'HARD': '🔴'
+                    };
+                    
+                    diffSection.innerHTML = `
+                        <div class="difficulty-title">${difficultyColors[difficulty]} ${difficulty}</div>
+                        <div class="artist-grid"></div>
+                    `;
+                    
+                    const grid = diffSection.querySelector('.artist-grid');
+                    artists.forEach(artist => {
+                        grid.appendChild(createArtistCard(artist));
+                    });
+                    
+                    levelSection.appendChild(diffSection);
+                });
+                
+                container.appendChild(levelSection);
+            }
+        }
+
+        function getFocusForLevel(level) {
+            const focuses = {
+                1: 'Beat',
+                2: 'Rhythm',
+                3: 'Tempo',
+                4: 'Melody',
+                5: 'Timbre'
+            };
+            return focuses[level] || 'Unknown';
+        }
+
+        function searchArtists() {
+            const searchInput = document.getElementById('searchInput').value.toLowerCase();
+            const allCards = document.querySelectorAll('.artist-card');
+            const allSections = document.querySelectorAll('.level-section');
+            const allDiffSections = document.querySelectorAll('.difficulty-section');
+            
+            // Show all sections initially
+            allSections.forEach(section => section.classList.remove('hidden'));
+            allDiffSections.forEach(section => section.style.display = '');
+            
+            if (searchInput === '') {
+                allCards.forEach(card => card.style.display = '');
+                return;
+            }
+            
+            // Hide cards that don't match search
+            allCards.forEach(card => {
+                const name = card.dataset.name;
+                const folder = card.dataset.folder;
+                
+                if (name.includes(searchInput) || folder.includes(searchInput)) {
+                    card.style.display = '';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            // Hide empty difficulty sections
+            allDiffSections.forEach(section => {
+                const visibleCards = section.querySelectorAll('.artist-card:not([style*="display: none"])');
+                if (visibleCards.length === 0) {
+                    section.style.display = 'none';
+                } else {
+                    section.style.display = '';
+                }
+            });
+            
+            // Hide empty level sections
+            allSections.forEach(section => {
+                const visibleSections = section.querySelectorAll('.difficulty-section:not([style*="display: none"])');
+                if (visibleSections.length === 0) {
+                    section.classList.add('hidden');
+                }
+            });
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', function() {
+            renderArtists();
+            document.getElementById('totalArtists').textContent = allArtists.length;
+        });
+    </script>
+</body>
+</html>

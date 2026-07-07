@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Artist Output</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            font-family: 'Comic Sans MS', sans-serif;
+        }
+        
+        #background-image {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            object-fit: cover;
+            z-index: -1;
+        }
+        
+        .title-text {
+            position: fixed;
+            top: 0px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: white;
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            z-index: 10;
+            opacity: 0;
+            animation: fadeInSlide 1.5s ease-out 0.5s forwards, fadeOutSlide 1.5s ease-out 3s forwards;
+            max-width: 90vw; 
+            width: 90vw;
+        }
+        
+        .subtitle-text {
+            position: fixed;
+            top: 50px;
+            left: 50%;
+            transform: translateX(-50%) scale(2.5);
+            color: white;
+            font-size: 2.5rem;
+            font-weight: bold;
+            text-align: center;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+            z-index: 10;
+            opacity: 0;
+            animation: fadeInSlide 1.5s ease-out 4.5s forwards;
+            max-width: 90vw; 
+            width: 90vw;
+        }
+        
+        .artists-section {
+            position: fixed;
+            top: 320px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 1000px;
+            text-align: center;
+            z-index: 5;
+            opacity: 0;
+            animation: fadeInSlide 1.5s ease-out 5.5s forwards;
+        }
+        
+        .artists-list {
+            display: flex;
+            flex-wrap: nowrap;
+            justify-content: center;
+            gap: 40px;
+            padding: 0 20px;
+        }
+        
+        .artist-image {
+            width: 200px;
+            height: 200px;
+            border-radius: 20px;
+            object-fit: cover;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+        
+        .artist-image:hover {
+            transform: scale(1.1);
+            border-color: rgba(255, 255, 255, 0.6);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+        }
+        
+        .artist-image:active {
+            transform: scale(1.05);
+        }
+        
+        .artist-name {
+            margin-top: 12px;
+            font-size: 1.1em;
+            color: #FFF;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.8);
+        }
+        
+        .artist-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            transition: all 0.3s ease;
+            opacity: 0;
+            transform: translateX(-30px);
+        }
+        
+        .artist-container:nth-child(1) {
+            animation: slideInFade 0.6s ease-out 5.7s forwards;
+        }
+        
+        .artist-container:nth-child(2) {
+            animation: slideInFade 0.6s ease-out 5.9s forwards;
+        }
+        
+        .artist-container:nth-child(3) {
+            animation: slideInFade 0.6s ease-out 6.1s forwards;
+        }
+        
+        .artist-container:nth-child(4) {
+            animation: slideInFade 0.6s ease-out 6.3s forwards;
+        }
+        
+        .artist-container:nth-child(5) {
+            animation: slideInFade 0.6s ease-out 6.5s forwards;
+        }
+        
+        .exit-btn {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 140px;
+            height: auto;
+            cursor: pointer;
+            opacity: 0;
+            z-index: 1000;
+            animation: fadeInSlide 1.5s ease-out 7s forwards;
+        }
+        
+        .exit-btn:hover {
+            transform: translateX(-50%) scale(1.1);
+        }
+        
+        .scores-btn {
+            position: fixed;
+            bottom: 100px;
+            right: 20px;
+            width: 140px;
+            height: auto;
+            cursor: pointer;
+            opacity: 0;
+            z-index: 1000;
+            animation: fadeInSlide 1.5s ease-out 7.2s forwards;
+            transition: transform 0.3s ease;
+        }
+        
+        .scores-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        @keyframes slideInFade {
+            0% {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        @keyframes fadeInSlide {
+            0% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-30px) scale(1.2);
+            }
+            100% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+        
+        @keyframes fadeOutSlide {
+            0% {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-30px) scale(1.2);
+            }
+        }
+        
+        /* Receipt Modal Styles */
+        .receipt-modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        
+        .receipt-modal-overlay.active {
+            display: flex;
+        }
+        
+        .receipt-modal-content {
+            position: relative;
+            width: 70vw;
+            height: 70vh;
+            transform: scale(1);
+            animation: modalZoom 0.3s ease-out;
+        }
+        
+        .receipt-image {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+        }
+        
+        .receipt-close-btn {
+            position: absolute;
+            top: -20px;
+            right: 240px;
+            width: 60px;
+            height: 60px;
+            cursor: pointer;
+            z-index: 1001;
+            transition: transform 0.2s ease;
+        }
+        
+        .receipt-close-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        @keyframes modalZoom {
+            from {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <video id="background-image" autoplay>
+        <source src="artistresult/outputartistbg.mp4" type="video/mp4">
+        Your browser does not support the video tag.
+    </video>
+    <p class="title-text">Based on your musical interest, these artists match your vibe.</p>
+    <p class="subtitle-text">Try their songs and explore moods that shape your musical identity.</p>
+    
+    <div class="artists-section">
+        <div class="artists-list">
+            <!-- Artists will be populated dynamically by JavaScript -->
+            <div class="artist-container">
+                <img src="level1artists/EASY/travisscott.jpg" alt="Travis Scott" class="artist-image" title="Travis Scott" onclick="showArtistReceipt('Travis Scott')">
+                <div class="artist-name">Travis Scott</div>
+            </div>
+            <div class="artist-container">
+                <img src="level1artists/EASY/brentfaiyaz.jpg" alt="Brent Faiyaz" class="artist-image" title="Brent Faiyaz" onclick="showArtistReceipt('Brent Faiyaz')">
+                <div class="artist-name">Brent Faiyaz</div>
+            </div>
+            <div class="artist-container">
+                <img src="level1artists/EASY/4ofspades.jpg" alt="IV of Spades" class="artist-image" title="IV of Spades" onclick="showArtistReceipt('IV of Spades')">
+                <div class="artist-name">IV of Spades</div>
+            </div>
+            <div class="artist-container">
+                <img src="level1artists/EASY/blackpink.jpg" alt="Blackpink" class="artist-image" title="Blackpink" onclick="showArtistReceipt('Blackpink')">
+                <div class="artist-name">Blackpink</div>
+            </div>
+            <div class="artist-container">
+                <img src="level1artists/EASY/clairo.jpg" alt="Clairo" class="artist-image" title="Clairo" onclick="showArtistReceipt('Clairo')">
+                <div class="artist-name">Clairo</div>
+            </div>
+        </div>
+    </div>
+    
+    <img src="artistresult/exitoutputbut.png" alt="Exit" class="exit-btn" onclick="exitToResults()">
+    
+    <!-- Scores Button -->
+    <img src="images/scores.png" alt="Scores" class="scores-btn" onclick="window.open('scoring-progress.html', '_blank')">
+    
+    <!-- Receipt Modal -->
+    <div class="receipt-modal-overlay" id="receiptModal">
+        <div class="receipt-modal-content">
+            <img src="afterdiff/xcredits.png" alt="Close" class="receipt-close-btn" onclick="closeReceiptModal()">
+            <img id="receiptImage" class="receipt-image" src="" alt="Artist Receipt">
+        </div>
+    </div>
+    
+    <script src="scoring.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.9.1/gsap.min.js"></script>
+    <script>
+        // Artist image mapping with all 75 artists from levels 1-5
+        const artistImages = {
+            // LEVEL 1 - Easy
+            "Travis Scott": "level1artists/EASY/travisscott.jpg",
+            "Brent Faiyaz": "level1artists/EASY/brentfaiyaz.jpg",
+            "IV of Spades": "level1artists/EASY/4ofspades.jpg",
+            "Blackpink": "level1artists/EASY/blackpink.jpg",
+            "Clairo": "level1artists/EASY/clairo.jpg",
+            // LEVEL 1 - Normal
+            "Shanti Dope": "level1artists/NORMAL/shanti.jpg",
+            "Jess Connelly": "level1artists/NORMAL/jessconnelly.jpg",
+            "Linkin Park": "level1artists/NORMAL/linkin.jpg",
+            "BINI": "level1artists/NORMAL/bini.jpg",
+            "The Ridleys": "level1artists/NORMAL/theridleys.jpg",
+            // LEVEL 1 - Hard
+            "Lil Nas-X": "level1artists/HARD/lilnasx.jpg",
+            "Moira Dela Torre": "level1artists/HARD/moiradelatorre.jpg",
+            "The Killers": "level1artists/HARD/thekillers.jpg",
+            "ITZY": "level1artists/HARD/itzy.jpg",
+            "Girl in red": "level1artists/HARD/girlinred.jpg",
+            
+            // LEVEL 2 - Easy
+            "Drake": "level2artists/EASY/drake.jpg",
+            "Daniel Caesar": "level2artists/EASY/danielcaesar.jpg",
+            "Ben&ben": "level2artists/EASY/benben.jpg",
+            "SB19": "level2artists/EASY/sb19.jpg",
+            "Rex Orange County": "level2artists/EASY/rexorange.jpg",
+            // LEVEL 2 - Normal
+            "A$ap Rocky": "level2artists/NORMAL/asaprocky.jpg",
+            "J.Cole": "level2artists/NORMAL/jcole.jpg",
+            "December Avenue": "level2artists/NORMAL/decavenue.jpg",
+            "Mamamoo": "level2artists/NORMAL/mamamoo.jpg",
+            "Phoebe Bridgers": "level2artists/NORMAL/phoebe.jpg",
+            // LEVEL 2 - Hard
+            "Jack Harlow": "level2artists/HARD/jackharlow.jpg",
+            "Giveon": "level2artists/HARD/giveon.jpg",
+            "Nirvana": "level2artists/HARD/nirvana.jpg",
+            "Red velvet": "level2artists/HARD/redvelvet.jpg",
+            "Arctic Monkeys": "level2artists/HARD/arctic.jpg",
+            
+            // LEVEL 3 - Easy
+            "Doja Cat": "level3artists/EASY/doja.jpg",
+            "PartyNextDoor": "level3artists/EASY/partynextdoor.jpg",
+            "Parokya Ni Edgar": "level3artists/EASY/parokya.jpg",
+            "Alamat": "level3artists/EASY/alamat.jpg",
+            "C.A.S": "level3artists/EASY/cas.jpg",
+            // LEVEL 3 - Normal
+            "Al james": "level3artists/NORMAL/aljames.jpg",
+            "Niki": "level3artists/NORMAL/niki.jpg",
+            "U.D.D": "level3artists/NORMAL/udd.jpg",
+            "ATEEZ": "level3artists/NORMAL/ateez.jpg",
+            "Unique Salonga": "level3artists/NORMAL/unique.jpg",
+            // LEVEL 3 - Hard
+            "Hev Abi": "level3artists/HARD/hev.jpg",
+            "The Weeknd": "level3artists/HARD/theweeknd.jpg",
+            "Eraserheads": "level3artists/HARD/eraserheads.jpg",
+            "IU": "level3artists/HARD/iu.jpg",
+            "Joji": "level3artists/HARD/joji.jpg",
+            
+            // LEVEL 4 - Easy
+            "Lil Wayne": "level4artists/EASY/lilwayne.jpg",
+            "H.E.R": "level4artists/EASY/her.jpg",
+            "Kamikazee": "level4artists/EASY/kamikazee.jpg",
+            "TXT": "level4artists/EASY/txt.jpg",
+            "Carla Morrison": "level4artists/EASY/carla.jpg",
+            // LEVEL 4 - Normal
+            "Tyler, The Creator": "level4artists/NORMAL/tyler.jpg",
+            "Denise Julia": "level4artists/NORMAL/denise.jpg",
+            "Cup of Joe": "level4artists/NORMAL/cupofjoe.jpg",
+            "Enhypen": "level4artists/NORMAL/enhypen.jpg",
+            "Zild Benitez": "level4artists/NORMAL/zild.jpg",
+            // LEVEL 4 - Hard
+            "Bryson Tiller": "level4artists/HARD/bryson.png",
+            "Kehlani": "level4artists/HARD/khelani.jpg",
+            "The 1975": "level4artists/HARD/the1975.jpg",
+            "BGYO": "level4artists/HARD/bgyo.jpg",
+            "The Script": "level4artists/HARD/thescript.jpg",
+            
+            // LEVEL 5 - Easy
+            "Loonie": "level5artists/EASY/loonie.jpg",
+            "Adie": "level5artists/EASY/adie.jpg",
+            "Paramore": "level5artists/EASY/paramore.jpg",
+            "Newjeans": "level5artists/EASY/newjeans.jpg",
+            "Mac Demarco": "level5artists/EASY/mac.jpg",
+            // LEVEL 5 - Normal
+            "Gloc 9": "level5artists/NORMAL/gloc9.jpg",
+            "Frank Ocean": "level5artists/NORMAL/frank.jpg",
+            "Imagine Dragons": "level5artists/NORMAL/imagine.jpg",
+            "Straykids": "level5artists/NORMAL/straykids.jpg",
+            "Hatchie": "level5artists/NORMAL/hatchie.jpg",
+            // LEVEL 5 - Hard
+            "Cardi B": "level5artists/HARD/cardi.jpg",
+            "Sunkissed Lola": "level5artists/HARD/sunkissed.jpg",
+            "Cortis": "level5artists/HARD/cortis.jpg",
+            "Muse": "level5artists/HARD/muse.jpg",
+            "Sugarfree": "level5artists/HARD/sugar.jpg"
+        };
+
+        // Genre results data with 5 random artists per genre
+        const genreResults = {
+            hipHop: {
+                title: "Hip-Hop Lover",
+                description: "Nice! You're a Hip-Hop lover! You enjoy strong beats that keep you moving and full of energy. Music for you is all about rhythm, hype, and confidence. Keep vibin' to the flow!",
+                artists: ["Travis Scott", "Drake", "Doja Cat", "Lil Wayne", "Loonie"]
+            },
+            rnb: {
+                title: "R&B Soul",
+                description: "Great job! You connect with R&B. You love smooth rhythms and emotional vibes that touch the heart. Music for you is soulful, chill, and full of feeling. Keep letting the music speak for your soul!",
+                artists: ["Brent Faiyaz", "Daniel Caesar", "PartyNextDoor", "H.E.R", "Adie"]
+            },
+            rock: {
+                title: "Rock Energy",
+                description: "Awesome! You're a Rock fan! You live for music that pumps you up, from fast beats to powerful guitar riffs. Music for you is bold, loud, and unstoppable. Rock on!",
+                artists: ["IV of Spades", "Ben&ben", "Parokya ni Edgar", "Kamikazee", "Paramore"]
+            },
+            kpop: {
+                title: "K-Pop / P-pop Melody",
+                description: "Amazing! You shine with K-Pop! You enjoy fun, catchy, and emotional melodies that are full of excitement. Music for you is colorful, dynamic, and unforgettable. Keep shining bright!",
+                artists: ["Blackpink", "BINI", "SB19", "ATEEZ", "Newjeans"]
+            },
+            indie: {
+                title: "Indie / Lo-fi Vibes",
+                description: "Well done! You're into Indie and Lo-fi. You love unique sounds, calm voices, and dreamy vibes. Music for you is creative, relaxing, and meaningful. Stay chill and keep the good vibes flowing!",
+                artists: ["Clairo", "Rex Orange County", "C.A.S", "Joji", "Mac Demarco"]
+            },
+            ppop: {
+                title: "P-Pop Pride",
+                description: "Incredible! You represent P-Pop pride! You love authentic Filipino sound that combines modern beats with cultural heart. Music for you is passionate, relatable, and proudly Pinoy. Keep supporting local talent!",
+                artists: ["BINI", "SB19", "Alamat", "Parokya Ni Edgar", "BGYO"]
+            }
+        };
+
+        // Display result function with animations
+        function displayResult() {
+            // Get actual scores from the game
+            const scores = genreScoring.getScores();
+            console.log('Final Genre Scores:', scores);
+            
+            let winningGenre = genreScoring.getWinningGenre();
+            console.log('Winning Genre:', winningGenre);
+            
+            // If no clear winner (all scores 0 or equal), pick randomly from all genres
+            if (!winningGenre) {
+                const allGenres = ['hipHop', 'rnb', 'rock', 'kpop', 'indie', 'ppop'];
+                winningGenre = allGenres[Math.floor(Math.random() * allGenres.length)];
+                console.log('No clear winner, randomly selected:', winningGenre);
+            }
+            
+            const result = genreResults[winningGenre];
+            console.log('Selected result:', result);
+            
+            // Update title and description
+            document.querySelector('.title-text').textContent = "Based on your musical interest, these artists match your vibe.";
+            document.querySelector('.subtitle-text').textContent = "Try their songs and explore moods that shape your musical identity.";
+            
+            // Clear and populate artists
+            const artistsList = document.querySelector('.artists-list');
+            artistsList.innerHTML = '';
+            
+            result.artists.forEach((artist, index) => {
+                const artistContainer = document.createElement('div');
+                artistContainer.className = 'artist-container';
+                
+                const artistImage = document.createElement('img');
+                artistImage.className = 'artist-image';
+                artistImage.src = artistImages[artist];
+                artistImage.alt = artist;
+                artistImage.title = artist;
+                
+                // Add click event for receipt popup
+                artistImage.addEventListener('click', () => showArtistReceipt(artist));
+                
+                const artistName = document.createElement('div');
+                artistName.className = 'artist-name';
+                artistName.textContent = artist;
+                
+                artistContainer.appendChild(artistImage);
+                artistContainer.appendChild(artistName);
+                artistsList.appendChild(artistContainer);
+            });
+        }
+
+        function exitToResults() {
+            console.log("Exit button clicked");
+            
+            // Preload tap sound
+            const tapSound = new Audio('recommendations/tapbutton.mp3');
+            tapSound.volume = 0.6;
+            tapSound.currentTime = 0; // Reset to start
+            tapSound.play().catch(err => console.warn("Tap sound play failed:", err));
+            
+            // Start fade out current page
+            document.body.style.transition = 'opacity 1.5s ease-out';
+            document.body.style.opacity = '0';
+            
+            // Fade out current music
+            if (window.bgMusic) {
+                const fadeOutInterval = setInterval(() => {
+                    if (window.bgMusic.volume > 0.05) {
+                        window.bgMusic.volume -= 0.05;
+                    } else {
+                        window.bgMusic.pause();
+                        clearInterval(fadeOutInterval);
+                    }
+                }, 100);
+            }
+            
+            // Navigate after transition
+            setTimeout(() => {
+                window.location.href = 'index.html?welcomeback=true';
+            }, 1500);
+        }
+
+        // Artist receipt functionality
+        function showArtistReceipt(artistName) {
+            console.log('Showing receipt for:', artistName);
+            
+            // Play tap sound
+            const tapSound = new Audio('recommendations/tapbutton.mp3');
+            tapSound.volume = 0.6;
+            tapSound.play().catch(err => console.warn("Tap button sound play blocked:", err));
+            
+            // Determine artist level and difficulty for receipt path
+            const receiptPath = getArtistReceiptPath(artistName);
+            console.log('Receipt path for', artistName, ':', receiptPath);
+            
+            // Update receipt image
+            const receiptImage = document.getElementById('receiptImage');
+            receiptImage.src = receiptPath;
+            
+            // Show modal
+            const modal = document.getElementById('receiptModal');
+            modal.classList.add('active');
+        }
+
+        function closeReceiptModal() {
+            // Play tap sound
+            const tapSound = new Audio('recommendations/tapbutton.mp3');
+            tapSound.volume = 0.6;
+            tapSound.play().catch(err => console.warn("Tap sound play blocked:", err));
+            
+            const modal = document.getElementById('receiptModal');
+            modal.classList.remove('active');
+        }
+
+        function getArtistReceiptPath(artistName) {
+            // Map artists to their level, difficulty, and receipt filename
+            const artistReceiptMap = {
+                // LEVEL 1 - Easy
+                "Travis Scott": "lvl1receipts/easy/travisscottreceipt.jpg",
+                "Brent Faiyaz": "lvl1receipts/easy/brentfaiyazreceipt.jpg",
+                "IV of Spades": "lvl1receipts/easy/4ofspadesreceipt.jpg",
+                "Blackpink": "lvl1receipts/easy/blackpinkreceipt.jpg",
+                "Clairo": "lvl1receipts/easy/clairoreceipt.jpg",
+                // LEVEL 1 - Normal
+                "Shanti Dope": "lvl1receipts/normal/shantireceipt.jpg",
+                "Jess Connelly": "lvl1receipts/normal/jessconnellyreceipt.jpg",
+                "Linkin Park": "lvl1receipts/normal/linkinreceipt.jpg",
+                "BINI": "lvl1receipts/normal/binireceipt.jpg",
+                "The Ridleys": "lvl1receipts/normal/theridleysreceipt.jpg",
+                // LEVEL 1 - Hard
+                "Lil Nas-X": "lvl1receipts/hard/lilnasxreceipt.jpg",
+                "Moira Dela Torre": "lvl1receipts/hard/moiradelatorrereceipt.jpg",
+                "The Killers": "lvl1receipts/hard/thekillersreceipt.jpg",
+                "ITZY": "lvl1receipts/hard/itzyreceipt.jpg",
+                "Girl in red": "lvl1receipts/hard/girlinredreceipt.jpg",
+                
+                // LEVEL 2 - Easy
+                "Drake": "lvl2receipts/easy/drakereceipt.jpg",
+                "Daniel Caesar": "lvl2receipts/easy/danielcaesarreceipt.jpg",
+                "Ben&ben": "lvl2receipts/easy/benbenreceipt.jpg",
+                "SB19": "lvl2receipts/easy/sb19receipt.jpg",
+                "Rex Orange County": "lvl2receipts/easy/rexorangereceipt.jpg",
+                // LEVEL 2 - Normal
+                "A$ap Rocky": "lvl2receipts/normal/asaprockyreceipt.jpg",
+                "J.Cole": "lvl2receipts/normal/jcolereceipt.jpg",
+                "December Avenue": "lvl2receipts/normal/decavenuereceipt.jpg",
+                "Mamamoo": "lvl2receipts/normal/mamamooreceipt.jpg",
+                "Phoebe Bridgers": "lvl2receipts/normal/phoebereceipt.jpg",
+                // LEVEL 2 - Hard
+                "Jack Harlow": "lvl2receipts/hard/jackharlowreceipt.jpg",
+                "Giveon": "lvl2receipts/hard/giveonreceipt.jpg",
+                "Nirvana": "lvl2receipts/hard/nirvanareceipt.jpg",
+                "Red velvet": "lvl2receipts/hard/redvelvetreceipt.jpg",
+                "Arctic Monkeys": "lvl2receipts/hard/arcticreceipt.jpg",
+                
+                // LEVEL 3 - Easy
+                "Doja Cat": "lvl3receipts/easy/dojareceipt.jpg",
+                "PartyNextDoor": "lvl3receipts/easy/partynextdoorreceipt.jpg",
+                "Parokya Ni Edgar": "lvl3receipts/easy/parokyareceipt.jpg",
+                "Alamat": "lvl3receipts/easy/alamatreceipt.jpg",
+                "C.A.S": "lvl3receipts/easy/casreceipt.jpg",
+                // LEVEL 3 - Normal
+                "Al james": "lvl3receipts/normal/aljamesreceipt.jpg",
+                "Niki": "lvl3receipts/normal/nikireceipt.jpg",
+                "U.D.D": "lvl3receipts/normal/uddreceipt.jpg",
+                "ATEEZ": "lvl3receipts/normal/ateezreceipt.jpg",
+                "Unique Salonga": "lvl3receipts/normal/uniquereceipt.jpg",
+                // LEVEL 3 - Hard
+                "Hev Abi": "lvl3receipts/hard/hevreceipt.jpg",
+                "The Weeknd": "lvl3receipts/hard/theweekndreceipt.jpg",
+                "Eraserheads": "lvl3receipts/hard/eraserheadsreceipt.jpg",
+                "IU": "lvl3receipts/hard/iureceipt.jpg",
+                "Joji": "lvl3receipts/hard/jojireceipt.jpg",
+                
+                // LEVEL 4 - Easy
+                "Lil Wayne": "lvl4receipts/easy/lilwaynereceipt.jpg",
+                "H.E.R": "lvl4receipts/easy/herreceipt.jpg",
+                "Kamikazee": "lvl4receipts/easy/kamikazeereceipt.jpg",
+                "TXT": "lvl4receipts/easy/txtreceipt.jpg",
+                "Carla Morrison": "lvl4receipts/easy/carlareceipt.jpg",
+                // LEVEL 4 - Normal
+                "Tyler, The Creator": "lvl4receipts/normal/tylerreceipt.jpg",
+                "Denise Julia": "lvl4receipts/normal/denisereceipt.jpg",
+                "Cup of Joe": "lvl4receipts/normal/cupofjoereceipt.jpg",
+                "Enhypen": "lvl4receipts/normal/enhypenreceipt.jpg",
+                "Zild Benitez": "lvl4receipts/normal/zildreceipt.jpg",
+                // LEVEL 4 - Hard
+                "Bryson Tiller": "lvl4receipts/hard/brysonreceipt.jpg",
+                "Kehlani": "lvl4receipts/hard/khelanireceipt.jpg",
+                "The 1975": "lvl4receipts/hard/the1975receipt.jpg",
+                "BGYO": "lvl4receipts/hard/bgyoreceipt.jpg",
+                "The Script": "lvl4receipts/hard/thescriptreceipt.jpg",
+                
+                // LEVEL 5 - Easy
+                "Loonie": "lvl5receipts/easy/looniereceipt.jpg",
+                "Adie": "lvl5receipts/easy/adiereceipt.jpg",
+                "Paramore": "lvl5receipts/easy/paramorereceipt.jpg",
+                "Newjeans": "lvl5receipts/easy/newjeansreceipt.jpg",
+                "Mac Demarco": "lvl5receipts/easy/macreceipt.jpg",
+                // LEVEL 5 - Normal
+                "Gloc 9": "lvl5receipts/normal/gloc9receipt.jpg",
+                "Frank Ocean": "lvl5receipts/normal/frankreceipt.jpg",
+                "Imagine Dragons": "lvl5receipts/normal/imaginereceipt.jpg",
+                "Straykids": "lvl5receipts/normal/straykidsreceipt.jpg",
+                "Hatchie": "lvl5receipts/normal/hatchiereceipt.jpg",
+                // LEVEL 5 - Hard
+                "Cardi B": "lvl5receipts/hard/cardireceipt.jpg",
+                "Sunkissed Lola": "lvl5receipts/hard/sunkissedreceipt.jpg",
+                "Cortis": "lvl5receipts/hard/cortisreceipt.jpg",
+                "Muse": "lvl5receipts/hard/musereceipt.jpg",
+                "Sugarfree": "lvl5receipts/hard/sugarreceipt.jpg"
+            };
+            
+            // Return the receipt path or a default if not found
+            return artistReceiptMap[artistName] || "lvl3receipts/easy/parokyareceipt.jpg";
+        }
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            // Create background music element
+            const bgMusic = new Audio('questiontoartistmusic/qtoamusic.m4a');
+            bgMusic.loop = true;
+            bgMusic.volume = 0;
+            
+            // Store bgMusic globally for access in other functions
+            window.bgMusic = bgMusic;
+            
+            // Try to play music (will likely be blocked by browser)
+            bgMusic.play().then(() => {
+                console.log("Background music started successfully");
+                // Fade in music
+                const fadeIn = setInterval(() => {
+                    if (bgMusic.volume < 0.5) {
+                        bgMusic.volume += 0.05;
+                    } else {
+                        clearInterval(fadeIn);
+                    }
+                }, 100);
+            }).catch(err => {
+                console.warn("Background music play blocked (waiting for user interaction):", err);
+                // Add click listener to start music on first user interaction
+                const startMusic = () => {
+                    bgMusic.play().then(() => {
+                        console.log("Background music started after user interaction");
+                        // Fade in music
+                        const fadeIn = setInterval(() => {
+                            if (bgMusic.volume < 0.5) {
+                                bgMusic.volume += 0.05;
+                            } else {
+                                clearInterval(fadeIn);
+                            }
+                        }, 100);
+                        // Remove the listener after music starts
+                        document.removeEventListener('click', startMusic);
+                        document.removeEventListener('keydown', startMusic);
+                    }).catch(err => console.warn("Music still failed:", err));
+                };
+                
+                // Add listeners for first user interaction
+                document.addEventListener('click', startMusic, { once: true });
+                document.addEventListener('keydown', startMusic, { once: true });
+            });
+            
+            // Handle page visibility changes
+            document.addEventListener('visibilitychange', () => {
+                if (document.hidden) {
+                    bgMusic.pause();
+                } else if (bgMusic.volume > 0) {
+                    bgMusic.play().catch(err => console.warn("Music resume failed:", err));
+                }
+            });
+             
+            // Display results after a short delay
+            setTimeout(displayResult, 500);
+            
+            // Add keyboard Enter support for all clickable elements
+            document.addEventListener('keydown', function(event) {
+                if (event.key === 'Enter') {
+                    // Check if any modal is active
+                    const receiptModal = document.getElementById('receiptModal');
+                    if (receiptModal.classList.contains('active')) {
+                        // If receipt modal is open, close it
+                        closeReceiptModal();
+                    } else {
+                        // Find the element currently being hovered
+                        const hoveredElement = document.querySelector('.artist-image:hover, .exit-btn:hover, button:hover');
+                        if (hoveredElement) {
+                            // Click the hovered element
+                            hoveredElement.click();
+                        } else {
+                            // Fallback: find the first clickable element
+                            const clickableElements = document.querySelectorAll('.artist-image, .exit-btn, button, [onclick]');
+                            if (clickableElements.length > 0) {
+                                clickableElements[0].click();
+                            }
+                        }
+                    }
+                }
+            });
+        });
+    </script>
+</body>
+</html>
